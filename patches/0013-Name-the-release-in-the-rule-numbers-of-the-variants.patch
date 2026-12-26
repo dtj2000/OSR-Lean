@@ -1,0 +1,525 @@
+From d420fd05627673082efe3cb3bb24f9d514463018 Mon Sep 17 00:00:00 2001
+From: dtj2000 <15114959+dtj2000@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 09:31:31 -0600
+Subject: [PATCH 13/22] Name the release in the rule numbers of the variants
+
+These descriptions had the number of the Rubi 4.17.3.0 release after "RUBI",
+where the printed rule has another number or names the release. Only the
+descriptions change.
+---
+ .../ProofsRule011ForEveryExponent.lean             | 14 +++++++-------
+ .../ProofsRule012ForEveryExponent.lean             | 14 +++++++-------
+ .../ProofsRule013ForEveryExponent.lean             | 14 +++++++-------
+ .../ProofsRule094EllipticPiOverR.lean              |  2 +-
+ .../ProofsMonomialPowerRootForEveryExponent.lean   |  8 ++++----
+ .../ProofsMonomialRootForEveryExponent.lean        |  8 ++++----
+ .../ProofsQuotientByRootForEveryExponent.lean      |  8 ++++----
+ .../ProofsMonomialPowerRootForEveryExponent.lean   |  6 +++---
+ .../ProofsMonomialRootForEveryExponent.lean        |  8 ++++----
+ .../ProofsQuotientByRootForEveryExponent.lean      | 12 ++++++------
+ .../ProofsRule005ForEveryExponent.lean             |  8 ++++----
+ 11 files changed, 51 insertions(+), 51 deletions(-)
+
+diff --git a/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule011ForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule011ForEveryExponent.lean
+index 7abfee33..f166aa58 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule011ForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule011ForEveryExponent.lean
+@@ -74,7 +74,7 @@ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWitho
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.int (.var "p")) (.or (.nint (.var "m")) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1)))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.var "r") (.pow (.int 2) (.int (-1)))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1))))))))]
+-  description := "RUBI 1.1.1.1 #11 for every exponent for which the powers of x keep their sign" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #11 for every exponent for which the powers of x keep their sign" }
+ 
+ theorem rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChange_holds_real : rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChange.HoldsForAllExponents .real := by
+   intro env hcs t hF
+@@ -117,7 +117,7 @@ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWitho
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.int (.var "p")) (.or (.nint (.var "m")) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1)))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.var "r") (.pow (.int 2) (.int (-1)))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1))))))))]
+-  description := "RUBI 1.1.1.1 #11 for every function u(x) and every exponent for which the powers of x keep their sign" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #11 for every function u(x) and every exponent for which the powers of x keep their sign" }
+ 
+ /-- The heads `rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChangeFunctionFactor` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChangeFunctionFactor.heads : List HeadSemantics := []
+@@ -131,7 +131,7 @@ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsol
+   conditions := [.nint (.var "p")]
+   result := .var "I1"
+   integrals := [("I1", (.app2 .mul (.app2 .mul (.app2 .mul (.var "u") (.pow (.app2 .mul (.var "e") (.var "x")) (.var "m"))) (.pow (.app1 .abs (.var "x")) (.app2 .mul (.var "p") (.var "r")))) (.pow (.app1 .abs (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.app2 .add (.var "s") (.app2 .mul (.int (-1)) (.var "r"))))))) (.var "p"))))]
+-  description := "RUBI 1.1.1.1 #11 for an exponent that is not an integer, with absolute values" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #11 for an exponent that is not an integer, with absolute values" }
+ 
+ theorem rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBases_holds_real : rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBases.HoldsForAllExponents .real := by
+   intro env hcs t hF
+@@ -170,7 +170,7 @@ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsol
+   conditions := [.nint (.var "p")]
+   result := .var "I1"
+   integrals := [("I1", (.app2 .mul (.app2 .mul (.app2 .mul (.fn "u" (.args [(.var "x")])) (.pow (.app2 .mul (.var "e") (.var "x")) (.var "m"))) (.pow (.app1 .abs (.var "x")) (.app2 .mul (.var "p") (.var "r")))) (.pow (.app1 .abs (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.app2 .add (.var "s") (.app2 .mul (.int (-1)) (.var "r"))))))) (.var "p"))))]
+-  description := "RUBI 1.1.1.1 #11 for every function u(x) and an exponent that is not an integer, with absolute values" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #11 for every function u(x) and an exponent that is not an integer, with absolute values" }
+ 
+ /-- The heads `rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBasesFunctionFactor` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBasesFunctionFactor.heads : List HeadSemantics := []
+@@ -206,7 +206,7 @@ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingPosit
+     .ne (.var "r") (.var "s")]
+   offCutReal := [.var "x"]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.1.1 #11 for every exponent, where x > 0" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #11 for every exponent, where x > 0" }
+ 
+ /-- The heads `rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingPositiveVariable` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingPositiveVariable.heads : List HeadSemantics := []
+@@ -247,7 +247,7 @@ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayF
+     .ge (.app2 .add (.var "r") (.int 1)) (.var "s")]
+   offCutReal := [.var "x"]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.1.1 #11 for every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #11 for every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
+ 
+ /-- The heads `rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCuts` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCuts.heads : List HeadSemantics := []
+@@ -305,7 +305,7 @@ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayF
+     .ge (.int 1) (.var "s"),
+     .ge (.app2 .add (.var "r") (.int 1)) (.var "s")]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.1.1 #11 for every function u(x) and every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #11 for every function u(x) and every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
+ 
+ /-- The heads `rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCutsFunctionFactor` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule011FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCutsFunctionFactor.heads : List HeadSemantics := []
+diff --git a/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule012ForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule012ForEveryExponent.lean
+index aedb2859..c7702b55 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule012ForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule012ForEveryExponent.lean
+@@ -80,7 +80,7 @@ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWitho
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.int (.var "p")) (.or (.nint (.var "m")) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1))))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.var "r") (.pow (.int 2) (.int (-1))))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1)))))))))]
+-  description := "RUBI 1.1.1.1 #12 for every exponent for which the powers of x keep their sign" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #12 for every exponent for which the powers of x keep their sign" }
+ 
+ theorem rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChange_holds_real : rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChange.HoldsForAllExponents .real := by
+   intro env hcs t hF
+@@ -124,7 +124,7 @@ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWitho
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.int (.var "p")) (.or (.nint (.var "m")) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1))))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.var "r") (.pow (.int 2) (.int (-1))))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1)))))))))]
+-  description := "RUBI 1.1.1.1 #12 for every function u(x) and every exponent for which the powers of x keep their sign" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #12 for every function u(x) and every exponent for which the powers of x keep their sign" }
+ 
+ /-- The heads `rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChangeFunctionFactor` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChangeFunctionFactor.heads : List HeadSemantics := []
+@@ -138,7 +138,7 @@ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsol
+   conditions := [.nint (.var "p")]
+   result := .var "I1"
+   integrals := [("I1", (.app2 .mul (.app2 .mul (.app2 .mul (.var "u") (.pow (.app2 .mul (.var "e") (.var "x")) (.var "m"))) (.pow (.app1 .abs (.var "x")) (.app2 .mul (.var "p") (.var "r")))) (.pow (.app1 .abs (.app2 .add (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.app2 .add (.var "s") (.app2 .mul (.int (-1)) (.var "r")))))) (.app2 .mul (.var "c") (.pow (.var "x") (.app2 .add (.var "t") (.app2 .mul (.int (-1)) (.var "r"))))))) (.var "p"))))]
+-  description := "RUBI 1.1.1.1 #12 for an exponent that is not an integer, with absolute values" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #12 for an exponent that is not an integer, with absolute values" }
+ 
+ theorem rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBases_holds_real : rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBases.HoldsForAllExponents .real := by
+   intro env hcs t hF
+@@ -189,7 +189,7 @@ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsol
+   conditions := [.nint (.var "p")]
+   result := .var "I1"
+   integrals := [("I1", (.app2 .mul (.app2 .mul (.app2 .mul (.fn "u" (.args [(.var "x")])) (.pow (.app2 .mul (.var "e") (.var "x")) (.var "m"))) (.pow (.app1 .abs (.var "x")) (.app2 .mul (.var "p") (.var "r")))) (.pow (.app1 .abs (.app2 .add (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.app2 .add (.var "s") (.app2 .mul (.int (-1)) (.var "r")))))) (.app2 .mul (.var "c") (.pow (.var "x") (.app2 .add (.var "t") (.app2 .mul (.int (-1)) (.var "r"))))))) (.var "p"))))]
+-  description := "RUBI 1.1.1.1 #12 for every function u(x) and an exponent that is not an integer, with absolute values" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #12 for every function u(x) and an exponent that is not an integer, with absolute values" }
+ 
+ /-- The heads `rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBasesFunctionFactor` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBasesFunctionFactor.heads : List HeadSemantics := []
+@@ -225,7 +225,7 @@ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingPosit
+     .gt (.app2 .mul (.app2 .add (.var "s") (.app2 .mul (.int (-1)) (.var "r"))) (.app2 .add (.var "t") (.app2 .mul (.int (-1)) (.var "s")))) (.int 0)]
+   offCutReal := [.var "x"]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.1.1 #12 for every exponent, where x > 0" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #12 for every exponent, where x > 0" }
+ 
+ /-- The heads `rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingPositiveVariable` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingPositiveVariable.heads : List HeadSemantics := []
+@@ -272,7 +272,7 @@ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayF
+     .ge (.app2 .add (.var "r") (.int 1)) (.var "t")]
+   offCutReal := [.var "x"]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.1.1 #12 for every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #12 for every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
+ 
+ /-- The heads `rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCuts` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCuts.heads : List HeadSemantics := []
+@@ -342,7 +342,7 @@ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayF
+     .ge (.int 1) (.var "t"),
+     .ge (.app2 .add (.var "r") (.int 1)) (.var "t")]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.1.1 #12 for every function u(x) and every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #12 for every function u(x) and every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
+ 
+ /-- The heads `rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCutsFunctionFactor` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule012FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCutsFunctionFactor.heads : List HeadSemantics := []
+diff --git a/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule013ForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule013ForEveryExponent.lean
+index 68b1016d..87592828 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule013ForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_01_01/ProofsRule013ForEveryExponent.lean
+@@ -86,7 +86,7 @@ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWitho
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.nint (.var "q")) (.or (.int (.var "p")) (.or (.nint (.var "m")) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1)))))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.nint (.var "q")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.var "r") (.pow (.int 2) (.int (-1)))))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.nint (.var "q")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1))))))))))]
+-  description := "RUBI 1.1.1.1 #13 for every exponent for which the powers of x keep their sign" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #13 for every exponent for which the powers of x keep their sign" }
+ 
+ theorem rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChange_holds_real : rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChange.HoldsForAllExponents .real := by
+   intro env hcs t hF
+@@ -131,7 +131,7 @@ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWitho
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.nint (.var "q")) (.or (.int (.var "p")) (.or (.nint (.var "m")) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1)))))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.nint (.var "q")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.var "r") (.pow (.int 2) (.int (-1)))))))))),
+     .or (.nint (.var "r")) (.or (.nint (.var "s")) (.or (.nint (.var "t")) (.or (.nint (.var "q")) (.or (.int (.var "p")) (.or (.gt (.var "e") (.int 0)) (.int (.app2 .mul (.app2 .mul (.var "p") (.var "r")) (.pow (.int 2) (.int (-1))))))))))]
+-  description := "RUBI 1.1.1.1 #13 for every function u(x) and every exponent for which the powers of x keep their sign" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #13 for every function u(x) and every exponent for which the powers of x keep their sign" }
+ 
+ /-- The heads `rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChangeFunctionFactor` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingWithoutSignChangeFunctionFactor.heads : List HeadSemantics := []
+@@ -145,7 +145,7 @@ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsol
+   conditions := [.nint (.var "p")]
+   result := .var "I1"
+   integrals := [("I1", (.app2 .mul (.app2 .mul (.app2 .mul (.var "u") (.pow (.app2 .mul (.var "e") (.var "x")) (.var "m"))) (.pow (.app1 .abs (.var "x")) (.app2 .mul (.var "p") (.var "r")))) (.pow (.app1 .abs (.app2 .add (.app2 .add (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.app2 .add (.var "s") (.app2 .mul (.int (-1)) (.var "r")))))) (.app2 .mul (.var "c") (.pow (.var "x") (.app2 .add (.var "t") (.app2 .mul (.int (-1)) (.var "r")))))) (.app2 .mul (.var "d") (.pow (.var "x") (.app2 .add (.var "q") (.app2 .mul (.int (-1)) (.var "r"))))))) (.var "p"))))]
+-  description := "RUBI 1.1.1.1 #13 for an exponent that is not an integer, with absolute values" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #13 for an exponent that is not an integer, with absolute values" }
+ 
+ theorem rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBases_holds_real : rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBases.HoldsForAllExponents .real := by
+   intro env hcs t hF
+@@ -208,7 +208,7 @@ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsol
+   conditions := [.nint (.var "p")]
+   result := .var "I1"
+   integrals := [("I1", (.app2 .mul (.app2 .mul (.app2 .mul (.fn "u" (.args [(.var "x")])) (.pow (.app2 .mul (.var "e") (.var "x")) (.var "m"))) (.pow (.app1 .abs (.var "x")) (.app2 .mul (.var "p") (.var "r")))) (.pow (.app1 .abs (.app2 .add (.app2 .add (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.app2 .add (.var "s") (.app2 .mul (.int (-1)) (.var "r")))))) (.app2 .mul (.var "c") (.pow (.var "x") (.app2 .add (.var "t") (.app2 .mul (.int (-1)) (.var "r")))))) (.app2 .mul (.var "d") (.pow (.var "x") (.app2 .add (.var "q") (.app2 .mul (.int (-1)) (.var "r"))))))) (.var "p"))))]
+-  description := "RUBI 1.1.1.1 #13 for every function u(x) and an exponent that is not an integer, with absolute values" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #13 for every function u(x) and an exponent that is not an integer, with absolute values" }
+ 
+ /-- The heads `rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBasesFunctionFactor` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAbsoluteBasesFunctionFactor.heads : List HeadSemantics := []
+@@ -245,7 +245,7 @@ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingPosit
+     .gt (.app2 .mul (.app2 .add (.var "t") (.app2 .mul (.int (-1)) (.var "r"))) (.app2 .add (.var "q") (.app2 .mul (.int (-1)) (.var "t")))) (.int 0)]
+   offCutReal := [.var "x"]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.1.1 #13 for every exponent, where x > 0" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #13 for every exponent, where x > 0" }
+ 
+ /-- The heads `rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingPositiveVariable` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingPositiveVariable.heads : List HeadSemantics := []
+@@ -302,7 +302,7 @@ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayF
+     .ge (.app2 .add (.var "r") (.int 1)) (.var "q")]
+   offCutReal := [.var "x"]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.1.1 #13 for every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #13 for every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
+ 
+ /-- The heads `rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCuts` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCuts.heads : List HeadSemantics := []
+@@ -384,7 +384,7 @@ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayF
+     .ge (.int 1) (.var "q"),
+     .ge (.app2 .add (.var "r") (.int 1)) (.var "q")]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.1.1 #13 for every function u(x) and every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
++  description := "Rubi 4.17.3.0 1.1.1.1 #13 for every function u(x) and every exponent, for coefficients that are not negative and exponents of x between -1 and 1, off the cut of the powers of x" }
+ 
+ /-- The heads `rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCutsFunctionFactor` uses, with their registered meanings. -/
+ def rubi01_01_01_01Rule013FunctionTimesXPowerTimesPowerOfXPowerSumRewritingAwayFromBranchCutsFunctionFactor.heads : List HeadSemantics := []
+diff --git a/OSR/Rubi/Chapter01/Section01_01_02_09/ProofsRule094EllipticPiOverR.lean b/OSR/Rubi/Chapter01/Section01_01_02_09/ProofsRule094EllipticPiOverR.lean
+index 0f070c94..602b2448 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_02_09/ProofsRule094EllipticPiOverR.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_02_09/ProofsRule094EllipticPiOverR.lean
+@@ -32,7 +32,7 @@ def rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinom
+   conditions := rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm.conditions ++ [.gt (.int 0) (.app2 .mul (.var "c") (.app2 .add (.app2 .mul (.var "e") (.var "f")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "d") (.var "g"))))),
+     .gt (.app2 .mul (.var "c") (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "f")) (.app2 .mul (.var "g") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2))))) (.int 0),
+     .gt (.int 0) (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "d")) (.app2 .mul (.var "e") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2))))]
+-  description := "RUBI 1.1.2.9 #94, with a constant factor and the signs of the coefficients that make the elliptic integral real" }
++  description := "Rubi 4.17.3.0 1.1.2.9 #94, with a constant factor and the signs of the coefficients that make the elliptic integral real" }
+ 
+ /-- The heads `rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected` uses, with their registered meanings. -/
+ def rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected.heads : List HeadSemantics := [OSR.Heads.ellipticPi]
+diff --git a/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialPowerRootForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialPowerRootForEveryExponent.lean
+index 9a4dba24..f7df4843 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialPowerRootForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialPowerRootForEveryExponent.lean
+@@ -36,7 +36,7 @@ def rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange : CalculusR
+     .ne (.var "q") (.int 0),
+     .defined (.pow (.var "c") (.var "n")),
+     .or (.or (.nint (.var "n")) (.nint (.var "q"))) (.or (.int (.app2 .mul (.app2 .mul (.var "n") (.var "q")) (.pow (.int 2) (.int (-1))))) (.int (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1)))))]
+-  description := "RUBI 1.1.3.1 #55: every n where the base of y has no sign change" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #55: every n where the base of y has no sign change" }
+ 
+ /-- The heads `rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange.heads : List HeadSemantics := []
+@@ -49,7 +49,7 @@ def rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable : CalculusRu
+     .defined (.pow (.var "c") (.var "n")),
+     .or (.int (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.app2 .mul (.var "b") (.pow (.var "c") (.var "n"))) (.int 0)))]
+   offCutReal := [.var "x"]
+-  description := "RUBI 1.1.3.1 #55: every n for x > 0" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #55: every n for x > 0" }
+ 
+ /-- The heads `rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable.heads : List HeadSemantics := []
+@@ -63,7 +63,7 @@ def rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts : Calculus
+     .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.int 1) (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1)))),
+     .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))) (.int (-1)))]
+   offCutComplex := [(.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1))))]
+-  description := "RUBI 1.1.3.1 #55: every n off the cuts" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #55: every n off the cuts" }
+ 
+ /-- The heads `rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts.heads : List HeadSemantics := []
+@@ -376,7 +376,7 @@ def rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable : CalculusRu
+     .nint (.var "n"),
+     .gt (.var "c") (.int 0)]
+   offCutReal := [.var "x"]
+-  description := "RUBI 1.1.3.1 #54: every q for x > 0" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #54: every q for x > 0" }
+ 
+ /-- The heads `rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.heads : List HeadSemantics := [OSR.Heads.denominator]
+diff --git a/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialRootForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialRootForEveryExponent.lean
+index 1689a04e..c1eb34df 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialRootForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialRootForEveryExponent.lean
+@@ -36,7 +36,7 @@ def rubi01_01_03_01Rule053BinomialPowerSubstitutionPositiveBase : CalculusRule :
+   conditions := [.ne (.var "q") (.int 0),
+     .or (.nint (.var "n")) (.gt (.var "c") (.int 0)),
+     .or (.nint (.var "n")) (.or (.nint (.var "q")) (.int (.app2 .mul (.var "q") (.pow (.int 2) (.int (-1))))))]
+-  description := "RUBI 1.1.3.1 #53: every n over ℝ where c x^q is positive" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #53: every n over ℝ where c x^q is positive" }
+ 
+ /-- The heads `rubi01_01_03_01Rule053BinomialPowerSubstitutionPositiveBase` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule053BinomialPowerSubstitutionPositiveBase.heads : List HeadSemantics := []
+@@ -48,7 +48,7 @@ def rubi01_01_03_01Rule053BinomialPowerSubstitutionAbsoluteBase : CalculusRule :
+     .or (.nint (.var "n")) (.int (.app2 .mul (.var "n") (.pow (.int 2) (.int (-1)))))]
+   result := (.app2 .mul (.app2 .mul (.var "x") (.pow (.pow (.app1 .abs (.app2 .mul (.var "c") (.pow (.var "x") (.var "q")))) (.app2 .mul (.int 1) (.pow (.var "q") (.int (-1))))) (.int (-1)))) (.var "I1"))
+   substs := [("I1", (.pow (.app1 .abs (.app2 .mul (.var "c") (.pow (.var "x") (.var "q")))) (.app2 .mul (.int 1) (.pow (.var "q") (.int (-1))))))]
+-  description := "RUBI 1.1.3.1 #53: every n that is not an odd integer, with an absolute value" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #53: every n that is not an odd integer, with an absolute value" }
+ 
+ /-- The heads `rubi01_01_03_01Rule053BinomialPowerSubstitutionAbsoluteBase` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule053BinomialPowerSubstitutionAbsoluteBase.heads : List HeadSemantics := []
+@@ -60,7 +60,7 @@ def rubi01_01_03_01Rule053BinomialPowerSubstitutionAwayFromBranchCuts : Calculus
+     .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.int 1) (.pow (.var "q") (.int (-1)))),
+     .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.pow (.var "q") (.int (-1))) (.int (-1)))]
+   offCutComplex := [.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))]
+-  description := "RUBI 1.1.3.1 #53: every n off the cut of c x^q" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #53: every n off the cut of c x^q" }
+ 
+ /-- The heads `rubi01_01_03_01Rule053BinomialPowerSubstitutionAwayFromBranchCuts` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule053BinomialPowerSubstitutionAwayFromBranchCuts.heads : List HeadSemantics := []
+@@ -72,7 +72,7 @@ def rubi01_01_03_01Rule053BinomialPowerSubstitutionPositiveCoefficientOffCut : C
+     .gt (.var "c") (.int 0),
+     .or (.int (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.var "b") (.int 0)))]
+   offCutReal := [.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))]
+-  description := "RUBI 1.1.3.1 #53: every n for c > 0, where c x^q is positive" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #53: every n for c > 0, where c x^q is positive" }
+ 
+ /-- The heads `rubi01_01_03_01Rule053BinomialPowerSubstitutionPositiveCoefficientOffCut` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule053BinomialPowerSubstitutionPositiveCoefficientOffCut.heads : List HeadSemantics := []
+diff --git a/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsQuotientByRootForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsQuotientByRootForEveryExponent.lean
+index ad7391ef..8871a348 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsQuotientByRootForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsQuotientByRootForEveryExponent.lean
+@@ -34,7 +34,7 @@ def rubi01_01_03_01Rule033BinomialPowerSubstitutionPositiveBase : CalculusRule :
+     .or (.gt (.var "a") (.int 0)) (.int (.app2 .add (.var "p") (.app2 .mul (.int 1) (.pow (.var "n") (.int (-1)))))),
+     .or (.nint (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.var "b") (.int 0)))]
+   offCutReal := [(.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.var "n"))))]
+-  description := "RUBI 1.1.3.1 #33: every exponent where the base is positive" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #33: every exponent where the base is positive" }
+ 
+ /-- The heads `rubi01_01_03_01Rule033BinomialPowerSubstitutionPositiveBase` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule033BinomialPowerSubstitutionPositiveBase.heads : List HeadSemantics := []
+@@ -48,7 +48,7 @@ def rubi01_01_03_01Rule033BinomialPowerSubstitutionSmallExponents : CalculusRule
+     .ge (.var "n") (.int (-1)),
+     .ge (.int 1) (.var "n")]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.3.1 #33: every n from -1 to 1 for a > 0 and b >= 0" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #33: every n from -1 to 1 for a > 0 and b >= 0" }
+ 
+ /-- The heads `rubi01_01_03_01Rule033BinomialPowerSubstitutionSmallExponents` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule033BinomialPowerSubstitutionSmallExponents.heads : List HeadSemantics := []
+@@ -149,7 +149,7 @@ def rubi01_01_03_01Rule034BinomialPowerSubstitutionPositiveBase : CalculusRule :
+     .or (.gt (.var "a") (.int 0)) (.int (.app2 .add (.var "p") (.app2 .mul (.int 1) (.pow (.var "n") (.int (-1)))))),
+     .or (.nint (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.var "b") (.int 0)))]
+   offCutReal := [(.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.var "n"))))]
+-  description := "RUBI 1.1.3.1 #34: every exponent where the base is positive" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #34: every exponent where the base is positive" }
+ 
+ /-- The heads `rubi01_01_03_01Rule034BinomialPowerSubstitutionPositiveBase` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule034BinomialPowerSubstitutionPositiveBase.heads : List HeadSemantics := []
+@@ -163,7 +163,7 @@ def rubi01_01_03_01Rule034BinomialPowerSubstitutionSmallExponents : CalculusRule
+     .ge (.var "n") (.int (-1)),
+     .ge (.int 1) (.var "n")]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.3.1 #34: every n from -1 to 1 for a > 0 and b >= 0" }
++  description := "Rubi 4.17.3.0 1.1.3.1 #34: every n from -1 to 1 for a > 0 and b >= 0" }
+ 
+ /-- The heads `rubi01_01_03_01Rule034BinomialPowerSubstitutionSmallExponents` uses, with their registered meanings. -/
+ def rubi01_01_03_01Rule034BinomialPowerSubstitutionSmallExponents.heads : List HeadSemantics := []
+diff --git a/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialPowerRootForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialPowerRootForEveryExponent.lean
+index 35482d6d..eb9420c5 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialPowerRootForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialPowerRootForEveryExponent.lean
+@@ -37,7 +37,7 @@ def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange
+     .defined (.pow (.var "c") (.var "n")),
+     .or (.or (.nint (.var "n")) (.nint (.var "q"))) (.or (.int (.app2 .mul (.app2 .mul (.var "n") (.var "q")) (.pow (.int 2) (.int (-1))))) (.int (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))))),
+     .or (.int (.var "m")) (.gt (.var "d") (.int 0))]
+-  description := "RUBI 1.1.3.2 #111: every n where the base of y has no sign change" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #111: every n where the base of y has no sign change" }
+ 
+ /-- The heads `rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange.heads : List HeadSemantics := []
+@@ -51,7 +51,7 @@ def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable :
+     .or (.int (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.app2 .mul (.var "b") (.pow (.var "c") (.var "n"))) (.int 0))),
+     .or (.int (.var "m")) (.gt (.var "d") (.int 0))]
+   offCutReal := [.var "x"]
+-  description := "RUBI 1.1.3.2 #111: every n for x > 0" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #111: every n for x > 0" }
+ 
+ /-- The heads `rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads : List HeadSemantics := []
+@@ -66,7 +66,7 @@ def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts
+     .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))) (.int (-1)))]
+   offCutComplex := [(.app2 .mul (.var "d") (.pow (.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1)))) (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))))),
+     (.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1))))]
+-  description := "RUBI 1.1.3.2 #111: every n off the cuts" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #111: every n off the cuts" }
+ 
+ /-- The heads `rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.heads : List HeadSemantics := []
+diff --git a/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialRootForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialRootForEveryExponent.lean
+index 09b8603c..41486160 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialRootForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialRootForEveryExponent.lean
+@@ -36,7 +36,7 @@ def rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionPositiveBase : Cal
+   conditions := [.ne (.var "q") (.int 0),
+     .or (.nint (.var "n")) (.gt (.var "c") (.int 0)),
+     .or (.nint (.var "n")) (.or (.nint (.var "q")) (.int (.app2 .mul (.var "q") (.pow (.int 2) (.int (-1))))))]
+-  description := "RUBI 1.1.3.2 #109: every n over ℝ where c x^q is positive" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #109: every n over ℝ where c x^q is positive" }
+ 
+ /-- The heads `rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionPositiveBase` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionPositiveBase.heads : List HeadSemantics := []
+@@ -48,7 +48,7 @@ def rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionAbsoluteBase : Cal
+     .or (.nint (.var "n")) (.int (.app2 .mul (.var "n") (.pow (.int 2) (.int (-1)))))]
+   result := (.app2 .mul (.app2 .mul (.pow (.app2 .mul (.var "d") (.var "x")) (.app2 .add (.var "m") (.int 1))) (.pow (.app2 .mul (.var "d") (.pow (.pow (.app1 .abs (.app2 .mul (.var "c") (.pow (.var "x") (.var "q")))) (.app2 .mul (.int 1) (.pow (.var "q") (.int (-1))))) (.app2 .add (.var "m") (.int 1)))) (.int (-1)))) (.var "I1"))
+   substs := [("I1", (.pow (.app1 .abs (.app2 .mul (.var "c") (.pow (.var "x") (.var "q")))) (.app2 .mul (.int 1) (.pow (.var "q") (.int (-1))))))]
+-  description := "RUBI 1.1.3.2 #109: every n that is not an odd integer, with an absolute value" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #109: every n that is not an odd integer, with an absolute value" }
+ 
+ /-- The heads `rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionAbsoluteBase` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionAbsoluteBase.heads : List HeadSemantics := []
+@@ -62,7 +62,7 @@ def rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts
+     .or (.int (.var "m")) (.ge (.int 1) (.pow (.var "q") (.int (-1)))),
+     .or (.int (.var "m")) (.ge (.pow (.var "q") (.int (-1))) (.int (-1)))]
+   offCutComplex := [.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))]
+-  description := "RUBI 1.1.3.2 #109: every n off the cut of c x^q" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #109: every n off the cut of c x^q" }
+ 
+ /-- The heads `rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.heads : List HeadSemantics := []
+@@ -75,7 +75,7 @@ def rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionPositiveCoefficien
+     .or (.int (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.var "b") (.int 0))),
+     .or (.int (.var "m")) (.gt (.var "d") (.int 0))]
+   offCutReal := [.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))]
+-  description := "RUBI 1.1.3.2 #109: every n for c > 0, where c x^q is positive" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #109: every n for c > 0, where c x^q is positive" }
+ 
+ /-- The heads `rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionPositiveCoefficientOffCut` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionPositiveCoefficientOffCut.heads : List HeadSemantics := []
+diff --git a/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsQuotientByRootForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsQuotientByRootForEveryExponent.lean
+index 06e5eda0..983fa893 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsQuotientByRootForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsQuotientByRootForEveryExponent.lean
+@@ -38,7 +38,7 @@ def rubi01_01_03_02Rule069XPowerTimesBinomialPowerSubstitutionPositiveBase : Cal
+     .or (.gt (.var "a") (.int 0)) (.int (.app2 .add (.var "p") (.app2 .mul (.app2 .add (.var "m") (.int 1)) (.pow (.var "n") (.int (-1)))))),
+     .or (.nint (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.var "b") (.int 0)))]
+   offCutReal := [(.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.var "n"))))]
+-  description := "RUBI 1.1.3.2 #69: every exponent where the base is positive" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #69: every exponent where the base is positive" }
+ 
+ /-- The heads `rubi01_01_03_02Rule069XPowerTimesBinomialPowerSubstitutionPositiveBase` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule069XPowerTimesBinomialPowerSubstitutionPositiveBase.heads : List HeadSemantics := []
+@@ -52,7 +52,7 @@ def rubi01_01_03_02Rule069XPowerTimesBinomialPowerSubstitutionSmallExponents : C
+     .ge (.var "n") (.int (-1)),
+     .ge (.int 1) (.var "n")]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.3.2 #69: every n from -1 to 1 for a > 0 and b >= 0" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #69: every n from -1 to 1 for a > 0 and b >= 0" }
+ 
+ /-- The heads `rubi01_01_03_02Rule069XPowerTimesBinomialPowerSubstitutionSmallExponents` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule069XPowerTimesBinomialPowerSubstitutionSmallExponents.heads : List HeadSemantics := []
+@@ -153,7 +153,7 @@ def rubi01_01_03_02Rule071XPowerTimesBinomialPowerSubstitutionPositiveBase : Cal
+     .or (.gt (.var "a") (.int 0)) (.int (.app2 .add (.var "p") (.app2 .mul (.app2 .add (.var "m") (.int 1)) (.pow (.var "n") (.int (-1)))))),
+     .or (.nint (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.var "b") (.int 0)))]
+   offCutReal := [(.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.var "n"))))]
+-  description := "RUBI 1.1.3.2 #71: every exponent where the base is positive" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #71: every exponent where the base is positive" }
+ 
+ /-- The heads `rubi01_01_03_02Rule071XPowerTimesBinomialPowerSubstitutionPositiveBase` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule071XPowerTimesBinomialPowerSubstitutionPositiveBase.heads : List HeadSemantics := []
+@@ -167,7 +167,7 @@ def rubi01_01_03_02Rule071XPowerTimesBinomialPowerSubstitutionSmallExponents : C
+     .ge (.var "n") (.int (-1)),
+     .ge (.int 1) (.var "n")]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.3.2 #71: every n from -1 to 1 for a > 0 and b >= 0" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #71: every n from -1 to 1 for a > 0 and b >= 0" }
+ 
+ /-- The heads `rubi01_01_03_02Rule071XPowerTimesBinomialPowerSubstitutionSmallExponents` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule071XPowerTimesBinomialPowerSubstitutionSmallExponents.heads : List HeadSemantics := []
+@@ -276,7 +276,7 @@ def rubi01_01_03_02Rule070XPowerTimesTwoBinomialPowersSubstitutionCorrectedPosit
+     .or (.nint (.var "p")) (.or (.gt (.var "a2") (.int 0)) (.gt (.var "b2") (.int 0)))]
+   offCutReal := [(.app2 .add (.var "a1") (.app2 .mul (.var "b1") (.pow (.var "x") (.var "n")))),
+     (.app2 .add (.var "a2") (.app2 .mul (.var "b2") (.pow (.var "x") (.var "n"))))]
+-  description := "RUBI 1.1.3.2 #70, corrected: every exponent where both bases are positive" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #70, corrected: every exponent where both bases are positive" }
+ 
+ /-- The heads `rubi01_01_03_02Rule070XPowerTimesTwoBinomialPowersSubstitutionCorrectedPositiveBase` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule070XPowerTimesTwoBinomialPowersSubstitutionCorrectedPositiveBase.heads : List HeadSemantics := []
+@@ -363,7 +363,7 @@ def rubi01_01_03_02Rule072XPowerTimesTwoBinomialPowersSubstitutionCorrectedPosit
+     .or (.nint (.var "p")) (.or (.gt (.var "a2") (.int 0)) (.gt (.var "b2") (.int 0)))]
+   offCutReal := [(.app2 .add (.var "a1") (.app2 .mul (.var "b1") (.pow (.var "x") (.var "n")))),
+     (.app2 .add (.var "a2") (.app2 .mul (.var "b2") (.pow (.var "x") (.var "n"))))]
+-  description := "RUBI 1.1.3.2 #72, corrected: every exponent where both bases are positive" }
++  description := "Rubi 4.17.3.0 1.1.3.2 #72, corrected: every exponent where both bases are positive" }
+ 
+ /-- The heads `rubi01_01_03_02Rule072XPowerTimesTwoBinomialPowersSubstitutionCorrectedPositiveBase` uses, with their registered meanings. -/
+ def rubi01_01_03_02Rule072XPowerTimesTwoBinomialPowersSubstitutionCorrectedPositiveBase.heads : List HeadSemantics := []
+diff --git a/OSR/Rubi/Chapter01/Section01_01_03_04/ProofsRule005ForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_03_04/ProofsRule005ForEveryExponent.lean
+index 9ef49bb9..5c4a52ce 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_03_04/ProofsRule005ForEveryExponent.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_03_04/ProofsRule005ForEveryExponent.lean
+@@ -54,7 +54,7 @@ def rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingPositiveVariable
+     .or (.gt (.var "c") (.int 0)) (.gt (.var "d") (.int 0))]
+   offCutReal := [.var "x"]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.3.4 #5 for every exponent, where x > 0" }
++  description := "Rubi 4.17.3.0 1.1.3.4 #5 for every exponent, where x > 0" }
+ 
+ /-- The heads `rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingPositiveVariable` uses, with their registered meanings. -/
+ def rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingPositiveVariable.heads : List HeadSemantics := []
+@@ -89,7 +89,7 @@ def rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingWithoutSignChange
+     .or (.nint (.var "m")) (.or (.nint (.var "n")) (.or (.int (.var "p")) (.int (.app2 .mul (.app2 .mul (.var "n") (.app2 .add (.var "p") (.var "q"))) (.pow (.int 2) (.int (-1))))))),
+     .or (.nint (.var "m")) (.or (.nint (.var "n")) (.or (.int (.var "q")) (.int (.app2 .mul (.var "n") (.pow (.int 2) (.int (-1))))))),
+     .or (.nint (.var "m")) (.or (.nint (.var "n")) (.or (.int (.var "q")) (.int (.app2 .mul (.app2 .mul (.var "n") (.app2 .add (.var "p") (.var "q"))) (.pow (.int 2) (.int (-1)))))))]
+-  description := "RUBI 1.1.3.4 #5 for every exponent for which the powers of x keep their sign" }
++  description := "Rubi 4.17.3.0 1.1.3.4 #5 for every exponent for which the powers of x keep their sign" }
+ 
+ theorem rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingWithoutSignChange_holds_real : rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingWithoutSignChange.HoldsForAllExponents .real := by
+   intro env hcs t hF
+@@ -118,7 +118,7 @@ def rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingAbsoluteBases : C
+   id := rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewriting.id ++ "AbsoluteBases"
+   conditions := [.nint (.var "p"), .nint (.var "q")]
+   integrals := [("I1", (.app2 .mul (.app2 .mul (.app2 .mul (.pow (.var "x") (.var "m")) (.pow (.app1 .abs (.var "x")) (.app2 .mul (.var "n") (.app2 .add (.var "p") (.var "q"))))) (.pow (.app1 .abs (.app2 .add (.var "b") (.app2 .mul (.var "a") (.pow (.var "x") (.app2 .mul (.int (-1)) (.var "n")))))) (.var "p"))) (.pow (.app1 .abs (.app2 .add (.var "d") (.app2 .mul (.var "c") (.pow (.var "x") (.app2 .mul (.int (-1)) (.var "n")))))) (.var "q"))))]
+-  description := "RUBI 1.1.3.4 #5 for exponents that are not integers, with absolute values" }
++  description := "Rubi 4.17.3.0 1.1.3.4 #5 for exponents that are not integers, with absolute values" }
+ 
+ theorem rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingAbsoluteBases_holds_real : rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingAbsoluteBases.HoldsForAllExponents .real := by
+   intro env hcs t hF
+@@ -158,7 +158,7 @@ def rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingAwayFromBranchCut
+     .or (.ge (.var "d") (.int 0)) (.ge (.int 0) (.var "d"))]
+   offCutReal := [.var "x"]
+   offCutComplex := [.var "x"]
+-  description := "RUBI 1.1.3.4 #5 for every exponent, for -1 ≤ n ≤ 1 and real coefficients, off the cut of the powers of x" }
++  description := "Rubi 4.17.3.0 1.1.3.4 #5 for every exponent, for -1 ≤ n ≤ 1 and real coefficients, off the cut of the powers of x" }
+ 
+ /-- The heads `rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingAwayFromBranchCuts` uses, with their registered meanings. -/
+ def rubi01_01_03_04Rule005XPowerTimesTwoBinomialPowersRewritingAwayFromBranchCuts.heads : List HeadSemantics := []

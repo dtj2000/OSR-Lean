@@ -1,0 +1,1091 @@
+From 4a01a6eaed464d27e21ab051e0c7ac8ae2a2c6b7 Mon Sep 17 00:00:00 2001
+From: dtj2000 <15114959+dtj2000@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 23:58:12 -0600
+Subject: [PATCH 01/22] Prove five rules of 1.1.1.3 off their complex cuts and
+ refute the printed forms
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Rules 21, 70, 55 and 72 (closed forms with a cube-root coefficient) and 69 (the substitution for three linear powers) get a variant over ℂ that leaves out the branch cuts. The printed rules are refuted: the coefficient's cube root can have a negative base, and the square root of a product need not be the product of the square roots.
+---
+ .../ProofsRules001To025.lean                  |  30 +-
+ ...ofsRules056To069AndVersion4_16Rule053.lean | 148 ++++++-
+ .../ProofsVersion4_16Rules049To069.lean       | 379 +++++++++++++++++-
+ .../ComplexCubeRootLinearQuotient.lean        | 125 ++++++
+ OSR/Toolkit/ComplexCubeRootPowers.lean        |  75 ++++
+ .../ComplexCubeRootSquaredQuotient.lean       | 176 ++++++++
+ data/layout-v2.tsv                            |   5 +
+ data/rule-notes.tsv                           |   5 +
+ 8 files changed, 936 insertions(+), 7 deletions(-)
+ create mode 100644 OSR/Toolkit/ComplexCubeRootLinearQuotient.lean
+ create mode 100644 OSR/Toolkit/ComplexCubeRootPowers.lean
+ create mode 100644 OSR/Toolkit/ComplexCubeRootSquaredQuotient.lean
+
+diff --git a/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsRules001To025.lean b/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsRules001To025.lean
+index 476382ba..82adcca6 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsRules001To025.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsRules001To025.lean
+@@ -1,6 +1,6 @@
+ module
+ 
+-public import OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069
++public import OSR.Rubi.Chapter01.Section01_01_01_03.ProofsVersion4_16Rules049To069
+ public import OSR.Toolkit.BinomialProducts
+ public import OSR.Toolkit.ReductionFormula
+ import Aesop.Frontend.Tactic
+@@ -941,6 +941,34 @@ theorem rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate_holds_comp
+ 
+ end
+ 
++/-! ### The copy of rule 70, over ℂ -/
++
++section
++open OSR OSR.Calculus
++
++/-- 1.1.1.3 #21 has the statement of 1.1.1.3 #70, which fails over ℝ. -/
++theorem rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_real : ¬rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm.HoldsForAllExponents .real :=
++  rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_real
++
++/-- 1.1.1.3 #21 has the statement of 1.1.1.3 #70, which fails over ℂ. -/
++theorem rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_complex : ¬rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm.HoldsForAllExponents .complex :=
++  rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_complex
++
++/-- Rule 70 of the list has the same integrand, conditions and antiderivative. -/
++def rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate : CalculusRule := { rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm with
++  id := rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm.id ++ "AwayFromBranchCutsNondegenerate"
++  conditions := rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.conditions
++  offCutComplex := rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.offCutComplex
++  description := rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.description }
++
++def rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.heads : List HeadSemantics := []
++
++/-- Instance: `a = 2`, `b = c = d = f = 1`, `e = 3`, at `x = 0`. -/
++theorem rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex : rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.HoldsForAllExponentsWithHeads rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.heads .complex :=
++  rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex
++
++end
++
+ end OSR.Rubi
+ 
+ /-! ## Rules proved by a record with the same or weaker conditions -/
+diff --git a/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsRules056To069AndVersion4_16Rule053.lean b/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsRules056To069AndVersion4_16Rule053.lean
+index a933c9d0..b22a4553 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsRules056To069AndVersion4_16Rule053.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsRules056To069AndVersion4_16Rule053.lean
+@@ -1,15 +1,17 @@
+ module
+ 
+-public import OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069
+-public import OSR.Toolkit.LinearCombination
++public import OSR.Rubi.Chapter01.Section01_01_01_03.ProofsVersion4_16Rules049To069
+ import OSR.FractionalPower.RealCounterexample
+-import OSR.Rubi.Chapter01.Section01_01_01_03.ProofsVersion4_16Rules049To069
++import OSR.FractionalPower.WithExt
++import OSR.Toolkit.EllipticPiComplex
++import OSR.Toolkit.ExponentialRules
+ import OSR.Toolkit.General
+ import OSR.Toolkit.IntegerLiterals
+ import OSR.Toolkit.LocalSubstitution
++import OSR.Toolkit.LogarithmSlopes
+ import OSR.Toolkit.OppositeArguments
+ import OSR.Toolkit.RealRule
+-import OSR.Toolkit.ReductionFormula
++import OSR.Toolkit.SquareRootRatio
+ import OSR.Toolkit.SubstitutionDomain
+ import OSR.Toolkit.WeakerConditions
+ 
+@@ -632,4 +634,142 @@ theorem rubi01_01_01_03Rule068ThreeLinearPowersSubstitution_holds_complex : rubi
+ 
+ end
+ 
++/-! ### Substitution with a factor that is locally constant over ℂ -/
++
++section
++open OSR OSR.Calculus OSR.FractionalPower OSR.Toolkit Filter Topology
++
++/-- 1.1.1.3 #69 fails over ℂ at `a = c = e = i`, `b = d = f = 1`, `m = n = p = 1/2`: the integrand is defined near `x = 0`,
++and there the base of the residual integrand has the value `(c + d x) (e + f x) = -1`, on the cut of the square root. -/
++theorem rubi01_01_01_03Rule069ThreeLinearPowersSubstitution_not_holds_complex : ¬rubi01_01_01_03Rule069ThreeLinearPowersSubstitution.HoldsForAllExponents .complex := by
++  intro h
++  change SubstitutionHoldsForAllExponents FieldInterpretation.complex PowerExtension.complex "x" _ _ _ _ _ at h
++  have K := PowerDerivativeLaws.complex
++  let env : String → ℂ := fun s => if s = "a" ∨ s = "c" ∨ s = "e" then Complex.I else if s = "m" ∨ s = "n" ∨ s = "p" then 2⁻¹ else 1
++  have near : ∀ᶠ v in 𝓝 (0 : ℂ), Complex.I + v ∈ Complex.slitPlane :=
++    (continuousAt_const.add continuousAt_id : ContinuousAt (fun v : ℂ => Complex.I + v) 0)
++      (Complex.isOpen_slitPlane.mem_nhds (.inr (by simp)))
++  have half : ¬∃ k : ℤ, (2⁻¹ : ℂ) = k := fun ⟨k, hk⟩ => by
++    have h2 : (1 : ℂ) = 2 * (k : ℂ) := by rw [← hk]; norm_num
++    have h3 : (1 : ℤ) = 2 * k := by exact_mod_cast h2
++    omega
++  have bad := ((h env ?_ 0 ?_).1 _ (List.mem_singleton_self _)).2.self_of_nhds
++  · have at0 : substitutedValueAtWithPowers FieldInterpretation.complex PowerExtension.complex env
++        rubi01_01_01_03Rule069ThreeLinearPowersSubstitution.substs "x" "I1" 0 = Complex.I := by
++      simp [substitutedValueAtWithPowers, rubi01_01_01_03Rule069ThreeLinearPowersSubstitution, evalWithPowers, env]
++    change DefinedWithPowers _ _ (Function.update env "x" (substitutedValueAtWithPowers _ _ env
++      rubi01_01_01_03Rule069ThreeLinearPowersSubstitution.substs "x" "I1" 0)) _ at bad
++    rw [at0] at bad
++    read_rule at bad
++    simp only [K.pow_neg_one, K.pow_two] at bad
++    have base : env "c" * env "e" + -1 * (env "d" * env "e" + env "c" * env "f") ^ 2 * (4 * env "d" * env "f")⁻¹ +
++        env "d" * env "f" * Complex.I ^ 2 * (env "b" ^ 2)⁻¹ = -1 := by
++      norm_num [env]
++      linear_combination -Complex.I_sq
++    have bad := bad.2.2
++    rw [base] at bad
++    rcases bad with bad | ⟨-, bad⟩
++    · norm_num [Complex.mem_slitPlane_iff] at bad
++    · exact half bad
++  · norm_num [rubi01_01_01_03Rule069ThreeLinearPowersSubstitution, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, env]
++    ring
++  · filter_upwards [near] with v hv
++    dsimp only [rubi01_01_01_03Rule069ThreeLinearPowersSubstitution]
++    read_rule
++    simpa [env] using .inl hv
++
++/-- Leave out the cut of the power of the expanded product `(c + d x) (e + f x)`. -/
++def rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate : CalculusRule := { rubi01_01_01_03Rule069ThreeLinearPowersSubstitution with
++  id := rubi01_01_01_03Rule069ThreeLinearPowersSubstitution.id ++ "AwayFromBranchCutsNondegenerate"
++  offCutComplex := [.app2 .add (.app2 .add (.app2 .mul (.var "c") (.var "e")) (.app2 .mul (.app2 .add (.app2 .mul (.var "d") (.var "e")) (.app2 .mul (.var "c") (.var "f"))) (.var "x"))) (.app2 .mul (.app2 .mul (.var "d") (.var "f")) (.pow (.var "x") (.int 2)))]
++  description := "Substitution for a product of three linear powers, off the cut of the expanded product" }
++
++def rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate.heads : List HeadSemantics := []
++
++/-- Instance: `a = b = c = d = e = f = 1`, `m = n = p = 1/2`, at `x = 0`. -/
++theorem rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate_holds_complex : CalculusRule.HoldsForAllExponentsWithHeads rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate.heads rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate .complex := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate.heads], fun E _ => ⟨?_, ?_⟩⟩
++  · refine branchCutsAreThin_of_hasNonzeroDerivativeNear_or_mem_slitPlane fun env hc t _ e he => ?_
++    simp only [rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate, rubi01_01_01_03Rule069ThreeLinearPowersSubstitution, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq] at hc he
++    subst he
++    read_rule at hc
++    have K := PowerDerivativeLaws.complexWithHeads E
++    refine ⟨.of_forall fun v => ?_, .inl ?_⟩
++    · read_rule
++      exact .inl ⟨2, by norm_num, by omega⟩
++    · refine hasNonzeroDerivativeNear_of_quadratic (a := env "c" * env "e") (b := env "d" * env "e" + env "c" * env "f")
++        (mul_ne_zero hc.2.2.2.2.1 hc.2.2.2.2.2.2.1) fun v => ?_
++      change env "c" * env "e" + (env "d" * env "e" + env "c" * env "f") * v +
++        env "d" * env "f" * (PowerExtension.complexWithHeads E).pow v (2 : ℤ) = _
++      rw [Int.cast_ofNat, K.pow_two]
++  · change SubstitutionHoldsForAllExponents _ _ "x" rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate.conditions
++      (undefinedOnBranchCutsOf rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate.body rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate.offCutComplex)
++      rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate.result _ _
++    refine Toolkit.substitutionHoldsForAllExponents_of_locally_constant_factor (by decide) fun env hc t hF => ?_
++    have hF := hF.mono fun v hv => (definedWithPowers_undefinedOnBranchCutsOf_complex _ _).1 hv
++    rw [evalWithPowers_undefinedOnBranchCutsOf]
++    have L := InterpretationLaws.complexWithHeads E
++    simp only [rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate, rubi01_01_01_03Rule069ThreeLinearPowersSubstitution, List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq] at hc hF ⊢
++    read_rule at hc hF ⊢
++    simp only [L.pow.pow_two, L.pow.pow_neg_one] at *
++    have two : (FieldInterpretation.complex.withHeadInterpretation E).toInt? 2 = some 2 := intValue_complex_two
++    have neg : (FieldInterpretation.complex.withHeadInterpretation E).toInt? (-1) = some (-1) := intValue_complex_neg_one
++    simp only [two, neg, Option.some.injEq, exists_eq_left', Int.reduceNeg, Int.reduceLT, false_implies, true_implies, true_or, true_and]
++    generalize env "a" = a, env "b" = b, env "c" = c, env "d" = d, env "e" = e, env "f" = f, env "n" = n, env "m" = m, env "p" = p at *
++    obtain ⟨rfl, hrel, b0, -, d0, -, f0, -⟩ := hc
++    have eQ (v : ℂ) : c * e + (d * e + c * f) * v + d * f * v ^ 2 = (c + d * v) * (e + f * v) := by ring
++    have eH (v : ℂ) : c * e + -1 * (d * e + c * f) ^ 2 * (4 * d * f)⁻¹ + d * f * (a + b * v) ^ 2 * (b ^ 2)⁻¹ =
++        (c + d * v) * (e + f * v) := by
++      obtain rfl : a = b * (d * e + c * f) * (2 * d * f)⁻¹ := by field_simp; linear_combination -hrel
++      field_simp
++      ring
++    have hd : ∀ᶠ v in 𝓝 t, (PowerExtension.complexWithHeads E).powDefined ((c + d * v) * (e + f * v)) p :=
++      hF.mono fun v hv => .inl (eQ v ▸ hv.2.2)
++    obtain ⟨⟨⟨-, dV⟩, dW⟩, -⟩ := hF.self_of_nhds
++    have sV := hasLogarithmicDerivativeAt_linear (L.pow.ne_zero _ _ dV)
++    have sW := hasLogarithmicDerivativeAt_linear (L.pow.ne_zero _ _ dW)
++    refine ⟨fun v => (PowerExtension.complexWithHeads E).pow (c + d * v) p * (PowerExtension.complexWithHeads E).pow (e + f * v) p *
++      (b * (PowerExtension.complexWithHeads E).pow ((c + d * v) * (e + f * v)) p)⁻¹, fun v => a + b * v, b,
++      by simpa using ((hasStrictDerivAt_id t).const_mul b).const_add a, b0, ?_, ?_, ?_⟩
++    · exact (((sV.pow L dV).mul (sW.pow L dW)).mul (((HasLogarithmicDerivativeAt.const b0 t).mul
++        ((sV.mul sW).pow L hd.self_of_nhds)).inv)).hasDerivAt_zero (by ring)
++    · have h0 := L.alg.ne_zero _ _ hd.self_of_nhds
++      dsimp only
++      rw [eH]
++      generalize (PowerExtension.complexWithHeads E).pow ((c + d * t) * (e + f * t)) p = Z at *
++      field_simp
++    · filter_upwards [hF, hd] with v ⟨⟨⟨h1, h2⟩, h3⟩, _⟩ h4
++      rw [eH, eQ]
++      exact ⟨rfl, ⟨h1, ⟨.inl (mul_ne_zero (mul_ne_zero (show (4 : ℂ) ≠ 0 by norm_num) d0) f0), .inl (pow_ne_zero 2 b0)⟩, h4⟩,
++        ⟨⟨h2, h3⟩, h4, .inl (mul_ne_zero b0 (L.alg.ne_zero _ _ h4))⟩, rfl⟩
++end
++
++/-! ### The copy of rule 72, over ℂ -/
++
++section
++open OSR OSR.Calculus
++
++/-- 1.1.1.3 #55 has the statement of 1.1.1.3 #72, which fails over ℝ. -/
++theorem rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_real : ¬rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm.HoldsForAllExponents .real :=
++  rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_real
++
++/-- 1.1.1.3 #55 has the statement of 1.1.1.3 #72, which fails over ℂ. -/
++theorem rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_complex : ¬rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm.HoldsForAllExponents .complex :=
++  rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_complex
++
++/-- Rule 72 of the list has the same integrand, conditions and antiderivative. -/
++def rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate : CalculusRule := { rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm with
++  id := rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm.id ++ "AwayFromBranchCutsNondegenerate"
++  conditions := rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.conditions
++  offCutComplex := rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.offCutComplex
++  description := rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.description }
++
++def rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.heads : List HeadSemantics := []
++
++/-- Instance: `a = 0`, `b = d = e = f = 1`, `c = 2`, at `x = 1`. -/
++theorem rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex : rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.HoldsForAllExponentsWithHeads rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.heads .complex :=
++  rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex
++
++end
++
+ end OSR.Rubi
+diff --git a/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsVersion4_16Rules049To069.lean b/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsVersion4_16Rules049To069.lean
+index 398e1523..5dcaf157 100644
+--- a/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsVersion4_16Rules049To069.lean
++++ b/OSR/Rubi/Chapter01/Section01_01_01_03/ProofsVersion4_16Rules049To069.lean
+@@ -2,15 +2,21 @@ module
+ 
+ public import OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069
+ public import OSR.Toolkit.LinearCombination
+-public import OSR.Toolkit.Provenance
+-import Mathlib.Data.String.Basic
+ import OSR.Decide
+ import OSR.FractionalPower.RealCounterexample
++import OSR.FractionalPower.WithExt
++import OSR.Toolkit.BranchCutResult
++import OSR.Toolkit.ComplexCubeRootLinearQuotient
++import OSR.Toolkit.ComplexCubeRootPowers
++import OSR.Toolkit.ComplexCubeRootSquaredQuotient
++import OSR.Toolkit.CubeRootQuotient
++import OSR.Toolkit.EllipticPiComplex
+ import OSR.Toolkit.General
+ import OSR.Toolkit.IntegerLiterals
+ import OSR.Toolkit.IntegerPowers
+ import OSR.Toolkit.LiteralSubstitution
+ import OSR.Toolkit.ReductionFormula
++import OSR.Toolkit.SubstitutionDomain
+ 
+ @[expose] public section
+ noncomputable section
+@@ -614,4 +620,373 @@ theorem rubi01_01_01_03Version4_16Rule059ThreeLinearPowersReductionNondegenerate
+ 
+ end
+ 
++/-! ### The square of a cube root over a cube root, over ℂ -/
++
++section
++open OSR OSR.Calculus OSR.FractionalPower OSR.Toolkit Filter Topology
++
++/-- 1.1.1.3 #72 fails over ℝ at `a = b = d = f = 1`, `c = 0`, `e = 1/2`: the integrand is defined near `x = 1`, and
++`b (b e - a f)/(b c - a d)^2 = -1/2` has no real cube root in the result. -/
++theorem rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_real : ¬rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm.HoldsForAllExponents .real := by
++  intro h
++  have K := PowerDerivativeLaws.real
++  have p1 (u : ℝ) : PowerExtension.real.powDefined u (3⁻¹) ↔ 0 < u := (real_with_heads_pow_defined_thirds HeadInterpretation.none u).2.2
++  have toInt (u : ℝ) : FieldInterpretation.real.toInt? u = intValue? u := rfl
++  have pr (u p : ℝ) : PowerExtension.real.pow u p = u ^ p := rfl
++  have hΦ := RealCounterexample.closed_result_defined_at_one _ h (fun s => if s = "c" then 0 else if s = "e" then 1 / 2 else 1)
++    (by norm_num [rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers])
++    (fun v h1 h2 => by
++      dsimp only [rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm]
++      read_rule
++      simp only [K.pow_neg_one, one_mul, inv_three_int_or_iff, p1, toInt, intValue?_eq_some_iff, pr]
++      have h3 : 0 < 0 + v := by linarith
++      have h4 : 0 < 1 + v := by linarith
++      have h5 : 0 < 1 / 2 + v := by linarith
++      have at3 : ∃ n : ℤ, (-1 : ℝ) = n ∧ (n < 0 → True) := ⟨-1, by simp, fun _ => trivial⟩
++      exact ⟨⟨⟨.inl at3, h3⟩, .inl at3, h5⟩, .inl ⟨-1, by simp, fun _ => (mul_pos (mul_pos h4 (Real.rpow_pos_of_pos h3 _)) (Real.rpow_pos_of_pos h5 _)).ne'⟩⟩)
++  dsimp only [rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm] at hΦ
++  read_rule at hΦ
++  simp only [K.pow_neg_one, one_mul, inv_three_int_or_iff, p1, toInt, intValue?_eq_some_iff] at hΦ
++  have h1 := hΦ.1.1.2.1.2.2
++  norm_num [K.pow_two] at h1
++
++/-- 1.1.1.3 #72 fails over ℂ at `a = b = d = f = 1`, `c = 0`, `e = 1/2`: the integrand is defined near `x = 1`, and
++`b (b e - a f)/(b c - a d)^2 = -1/2` is on the cut of the cube root in the result. -/
++theorem rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_complex : ¬rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm.HoldsForAllExponents .complex := by
++  have K := PowerDerivativeLaws.complex
++  have pd (z : ℂ) : PowerExtension.complex.powDefined z (3⁻¹) ↔ z ∈ Complex.slitPlane := complexWithHeads_powDefined_third_iff HeadInterpretation.none z
++  have pr (u p : ℂ) : PowerExtension.complex.pow u p = u ^ p := rfl
++  have toInt (u : ℂ) : FieldInterpretation.complex.toInt? u = intValue? u := rfl
++  have near {a : ℂ} (ha : a + 1 ∈ Complex.slitPlane) : ∀ᶠ v in 𝓝 (1 : ℂ), a + v ∈ Complex.slitPlane :=
++    (continuousAt_const.add continuousAt_id : ContinuousAt (fun v : ℂ => a + v) 1) (Complex.isOpen_slitPlane.mem_nhds ha)
++  refine not_antiderivativeHoldsForAllExponents_of_result_not_defined (fun s => if s = "c" then 0 else if s = "e" then 2⁻¹ else 1) 1 ?_ ?_ fun h => ?_
++  · norm_num [rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++  · dsimp only [rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm]
++    read_rule
++    simp only [K.pow_neg_one, one_mul, toInt, inv_three_int_or_iff, intValue?_eq_some_iff, pd, pr]
++    filter_upwards [near (a := 0) (.inl (by simp)), near (a := 1) (.inl (by norm_num)), near (a := 2⁻¹) (.inl (by norm_num))] with v h3 h4 h5
++    have at3 : ∃ n : ℤ, (-1 : ℂ) = n ∧ (n < 0 → True) := exists_int_eq_neg_one trivial
++    have pow_ne {u p : ℂ} (hu : u ∈ Complex.slitPlane) : u ^ p ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl (Complex.slitPlane_ne_zero hu))
++    exact ⟨⟨⟨.inl at3, h3⟩, .inl at3, h5⟩, .inl ⟨-1, by simp, fun _ => mul_ne_zero (mul_ne_zero (Complex.slitPlane_ne_zero h4) (pow_ne h3)) (pow_ne h5)⟩⟩
++  · dsimp only [rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm] at h
++    read_rule at h
++    simp only [K.pow_neg_one, one_mul, toInt, inv_three_int_or_iff, intValue?_eq_some_iff, pd] at h
++    have h1 := h.1.1.2.1.2.2
++    norm_num [K.pow_two, Complex.mem_slitPlane_iff] at h1
++
++/-- Keep the printed expression and leave out the cuts of its two logarithms and arctangent. -/
++def rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate : CalculusRule := { rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm with
++  id := rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm.id ++ "AwayFromBranchCutsNondegenerate"
++  conditions := rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm.conditions ++
++    [.ne (.pow (.app2 .mul (.app2 .mul (.var "b") (.app2 .add (.app2 .mul (.var "b") (.var "e")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "f")))) (.pow (.pow (.app2 .add (.app2 .mul (.var "b") (.var "c")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "d"))) (.int 2)) (.int (-1)))) (.pow (.int 3) (.int (-1)))) (.int 0)]
++  offCutComplex := [.app2 .add (.var "a") (.app2 .mul (.var "b") (.var "x")),
++    .app2 .add (.app2 .mul (.pow (.app2 .mul (.app2 .mul (.var "b") (.app2 .add (.app2 .mul (.var "b") (.var "e")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "f")))) (.pow (.pow (.app2 .add (.app2 .mul (.var "b") (.var "c")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "d"))) (.int 2)) (.int (-1)))) (.pow (.int 3) (.int (-1)))) (.pow (.app2 .add (.var "c") (.app2 .mul (.var "d") (.var "x"))) (.app2 .mul (.int 2) (.pow (.int 3) (.int (-1)))))) (.app2 .mul (.int (-1)) (.pow (.app2 .add (.var "e") (.app2 .mul (.var "f") (.var "x"))) (.app2 .mul (.int 1) (.pow (.int 3) (.int (-1)))))),
++    .app2 .add (.int 1) (.pow (.app2 .add (.app2 .mul (.int 1) (.pow (.app2 .root (.int 3) (.int 2)) (.int (-1)))) (.app2 .mul (.app2 .mul (.app2 .mul (.int 2) (.pow (.app2 .mul (.app2 .mul (.var "b") (.app2 .add (.app2 .mul (.var "b") (.var "e")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "f")))) (.pow (.pow (.app2 .add (.app2 .mul (.var "b") (.var "c")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "d"))) (.int 2)) (.int (-1)))) (.pow (.int 3) (.int (-1))))) (.pow (.app2 .add (.var "c") (.app2 .mul (.var "d") (.var "x"))) (.app2 .mul (.int 2) (.pow (.int 3) (.int (-1)))))) (.pow (.app2 .mul (.app2 .root (.int 3) (.int 2)) (.pow (.app2 .add (.var "e") (.app2 .mul (.var "f") (.var "x"))) (.app2 .mul (.int 1) (.pow (.int 3) (.int (-1)))))) (.int (-1))))) (.int 2))]
++  description := "Squared cube-root quotient antiderivative, off the cuts of its logarithms and its arctangent" }
++
++def rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.heads : List HeadSemantics := []
++
++private theorem rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_thin (E : HeadInterpretation ℂ) :
++    BranchCutsAreThin (FieldInterpretation.complex.withHeadInterpretation E) (PowerExtension.complexWithHeads E)
++      "x" rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.conditions rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.body rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.offCutComplex := by
++  refine branchCutsAreThin_of_hasNonzeroDerivativeNear_or_mem_slitPlane fun env hc t hF e he => ?_
++  simp only [rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate, rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, or_assoc,
++    forall_eq_or_imp, forall_eq] at hc hF he
++  read_rule at hc hF
++  set K := PowerDerivativeLaws.complexWithHeads E
++  have pr (u p : ℂ) : (PowerExtension.complexWithHeads E).pow u p = u ^ p := rfl
++  have toInt (u : ℂ) : (FieldInterpretation.complex.withHeadInterpretation E).toInt? u = intValue? u := rfl
++  simp only [toInt, K.pow_neg_one, K.pow_two, one_mul, intValue?_eq_some_iff, inv_three_int_or_iff, complexWithHeads_powDefined_third_iff, pr] at hc hF
++  let a := env "a"; let b := env "b"; let c := env "c"
++  let d := env "d"; let e' := env "e"; let f := env "f"
++  obtain ⟨hrel, b0, d0, f0, qdef, q0⟩ := hc
++  let q := (b * (b * e' + -1 * a * f) * ((b * c + -1 * a * d) ^ 2)⁻¹) ^ (3⁻¹ : ℂ)
++  let S := ComplexFunctions.sqrt (3 : ℂ)
++  have sq0 : S ≠ 0 := complex_sqrt_three_ne_zero
++  have hu := hF.mono fun v hv => hv.1.1.2
++  have hv := hF.mono fun v hv => hv.1.2.2
++  have hw : ∀ᶠ v in 𝓝 t, 2 * d * (e' + f * v) - f * (c + d * v) ≠ 0 := hF.mono fun v h1 h2 => by
++    have u0 : a + b * v ≠ 0 := fun h0 => by
++      have e0 : (a + b * v) * (c + d * v) ^ (3⁻¹ : ℂ) * (e' + f * v) ^ (3⁻¹ : ℂ) = 0 := by rw [h0, zero_mul, zero_mul]
++      rcases h1.2 with ⟨n, hn, h3⟩ | h3 | h3
++      · obtain rfl : n = -1 := by exact_mod_cast hn.symm
++        exact h3 (by norm_num) e0
++      · exact Complex.slitPlane_ne_zero h3 e0
++      · exact h3.1 e0
++    exact mul_ne_zero (mul_ne_zero d0 f0) u0 (by linear_combination b * h2 - hrel)
++  have dA := complex_cube_root_squared_quotient_varies (p := q) (s := S) q0 sq0 hu hv hw
++  have dL := complex_cube_root_squared_difference_varies (p := q) q0 d0 f0 hu hv
++  have sq (u : ℂ) : (FieldInterpretation.complex.withHeadInterpretation E).root u 2 = ComplexFunctions.sqrt u := rfl
++  have sr : (FieldInterpretation.complex.withHeadInterpretation E).rootDefined 3 2 :=
++    ⟨intValue_complex_two, .inl (by simp)⟩
++  rcases he with rfl | rfl | rfl
++  · refine ⟨.of_forall fun v => by simp [DefinedWithPowers], .inl ?_⟩
++    refine ⟨fun _ => b, .of_forall fun v => ⟨?_, b0⟩⟩
++    simpa only [evalWithPowers, Function.update_of_ne (by decide : "a" ≠ "x"),
++      Function.update_of_ne (by decide : "b" ≠ "x"), Function.update_self, mul_one] using
++        ((hasDerivAt_id' v).const_mul b).const_add a
++  · refine ⟨?_, .inl ?_⟩
++    · filter_upwards [hu, hv] with v hU hV
++      read_rule
++      simp only [K.pow_neg_one, K.pow_two, one_mul, toInt, inv_three_int_or_iff, or_iff_of_two_thirds_not_int, intValue?_eq_some_iff,
++        complexWithHeads_powDefined_third_iff, complexWithHeads_powDefined_two_thirds_iff]
++      exact ⟨⟨qdef, .inl (exists_int_eq_neg_one trivial), hU⟩, .inl (exists_int_eq_neg_one trivial), hV⟩
++    · simp only [evalWithPowers, String.reduceEq, ne_eq, not_false_eq_true, Function.update_of_ne,
++        Function.update_self, Int.cast_ofNat, Int.cast_neg, Int.cast_one, K.pow_neg_one, K.pow_two, pr, one_mul, cpow_two_thirds]
++      convert dL using 1
++      funext v
++      dsimp only [q, a, b, c, d, e', f]
++      ring
++  · refine ⟨?_, .inl ?_⟩
++    · filter_upwards [hu, hv] with v hU hV
++      read_rule
++      simp only [K.pow_neg_one, K.pow_two, one_mul, toInt, inv_three_int_or_iff, or_iff_of_two_thirds_not_int, intValue?_eq_some_iff,
++        complexWithHeads_powDefined_third_iff, complexWithHeads_powDefined_two_thirds_iff, pr, sq]
++      let z := (e' + f * v) ^ (3⁻¹ : ℂ)
++      have z0 : z ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl (Complex.slitPlane_ne_zero hV))
++      refine ⟨?_, .inl ⟨2, by norm_num, by omega⟩⟩
++      repeat' first | assumption | exact Or.inl (exists_int_eq_neg_one trivial) |
++        exact Or.inl (exists_int_eq_neg_one (mul_ne_zero sq0 z0)) | exact Or.inl (exists_int_eq_neg_one sq0) | apply And.intro
++    · simp only [evalWithPowers, String.reduceEq, ne_eq, not_false_eq_true, Function.update_of_ne,
++        Function.update_self, Int.cast_ofNat, Int.cast_neg, Int.cast_one, K.pow_neg_one, K.pow_two, pr, sq, one_mul, cpow_two_thirds]
++      have eq (v : ℂ) := cube_root_arctangent_argument S q (((c + d * v) ^ (3⁻¹ : ℂ)) ^ 2) ((e' + f * v) ^ (3⁻¹ : ℂ))
++      dsimp only [q, S, a, b, c, d, e', f] at eq
++      simp_rw [eq]
++      exact dA
++
++/-- Instance: `a = 0`, `b = d = e = f = 1`, `c = 2`, at `x = 1`. -/
++theorem rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex : rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.HoldsForAllExponentsWithHeads rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.heads .complex := by
++  refine holdsForAllExponentsWithHeads_awayFromBranchCuts_result (by decide) (by simp [AllHeadsHaveMeaning, rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate.heads])
++    (fun E _ => rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_thin E) fun E _ env hc t hF hC => ?_
++  simp only [rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate, rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, or_assoc,
++    forall_eq_or_imp, forall_eq] at hc hF hC ⊢
++  read_rule at hc hF hC ⊢
++  obtain ⟨pr, toInt, sq, sr, ac, ad, lc, ld, pd, pd₂⟩ := cube_root_readings_away_from_cuts E
++  simp only [pr, Complex.cpow_neg_one, Complex.cpow_two, toInt, intValue?_eq_some_iff, inv_three_int_or_iff, or_iff_of_two_thirds_not_int,
++    pd, pd₂, sq, ac, ad, lc, ld, one_mul, neg_mul,
++    ← sub_eq_add_neg] at hc hF hC ⊢
++  let a := env "a"; let b := env "b"; let c := env "c"
++  let d := env "d"; let e' := env "e"; let f := env "f"
++  obtain ⟨hrel, b0, d0, _, qdef, q0⟩ := hc
++  let q := (b * (b * e' - a * f) * ((b * c - a * d) ^ 2)⁻¹) ^ (3⁻¹ : ℂ)
++  let S := ComplexFunctions.sqrt (3 : ℂ)
++  have sq0 : S ≠ 0 := complex_sqrt_three_ne_zero
++  have qdom : b * (b * e' - a * f) * ((b * c - a * d) ^ 2)⁻¹ ∈ Complex.slitPlane := qdef.2.2
++  have k0 : b * c - a * d ≠ 0 := fun h => Complex.slitPlane_ne_zero qdom (by rw [h]; simp)
++  have q3 : q ^ 3 * (b * c - a * d) ^ 2 = b * (b * e' - a * f) := cube_root_quotient_cubed_mul qdom
++  have hu := hF.mono fun v hv => hv.1.1.2
++  have hv := hF.mono fun v hv => hv.1.2.2
++  have arg (v : ℂ) := cube_root_arctangent_argument S q (((c + d * v) ^ (3⁻¹ : ℂ)) ^ 2) ((e' + f * v) ^ (3⁻¹ : ℂ))
++  refine ⟨?_, ?_⟩
++  · filter_upwards [hu, hv, hC] with v hU hV ⟨hW, hL, hA⟩
++    let z := (e' + f * v) ^ (3⁻¹ : ℂ)
++    have z0 : z ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl (Complex.slitPlane_ne_zero hV))
++    have den := mul_ne_zero (mul_ne_zero (two_ne_zero (α := ℂ)) q0) k0
++    have den₂ := mul_ne_zero (mul_ne_zero (show (4 : ℂ) ≠ 0 by norm_num) q0) k0
++    repeat' first
++      | assumption
++      | exact Or.inl (exists_int_eq_neg_one trivial)
++      | exact Or.inl (exists_int_eq_neg_one den)
++      | exact Or.inl (exists_int_eq_neg_one den₂)
++      | exact Or.inl (exists_int_eq_neg_one (mul_ne_zero sq0 z0))
++      | exact Or.inl (exists_int_eq_neg_one sq0)
++      | apply And.intro
++  · simp only [cpow_two_thirds] at hC ⊢
++    obtain ⟨hW, hL, hA⟩ := hC.self_of_nhds
++    dsimp only [q, S, a, b, c, d, e', f] at arg
++    rw [arg] at hA
++    have D := hasDerivAt_complex_cube_root_squared_linear_quotient (p := q) hW hu.self_of_nhds hv.self_of_nhds
++      hrel q3 q0 b0 d0 k0 complex_sqrt_three_sq hA hL
++    refine D.congr_of_eventuallyEq (.of_forall fun v => ?_)
++    dsimp only
++    rw [← arg]
++    ring
++
++end
++
++/-! ### Three linear forms with a cube-root quotient, over ℂ -/
++
++section
++open OSR OSR.Calculus OSR.FractionalPower OSR.Toolkit Filter Topology
++
++/-- 1.1.1.3 #70 fails over ℝ at `a = 0`, `b = c = d = f = 1`, `e = 1/2`: the integrand is defined near `x = 1`, and
++`(d e - c f)/(b e - a f) = -1` has no real cube root in the result. -/
++theorem rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_real : ¬rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm.HoldsForAllExponents .real := by
++  intro h
++  have K := PowerDerivativeLaws.real
++  have p1 (u : ℝ) : PowerExtension.real.powDefined u (3⁻¹) ↔ 0 < u := (real_with_heads_pow_defined_thirds HeadInterpretation.none u).2.2
++  have p2 (u : ℝ) : PowerExtension.real.powDefined u (2 * 3⁻¹) ↔ 0 < u := (real_with_heads_pow_defined_thirds HeadInterpretation.none u).2.1
++  have toInt (u : ℝ) : FieldInterpretation.real.toInt? u = intValue? u := rfl
++  have pr (u p : ℝ) : PowerExtension.real.pow u p = u ^ p := rfl
++  have hΦ := RealCounterexample.closed_result_defined_at_one _ h (fun s => if s = "a" then 0 else if s = "e" then 1 / 2 else 1)
++    (by norm_num [rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers])
++    (fun v h1 h2 => by
++      dsimp only [rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm]
++      read_rule
++      simp only [K.pow_neg_one, one_mul, inv_three_int_or_iff, or_iff_of_two_thirds_not_int, p1, p2, toInt, intValue?_eq_some_iff, pr]
++      have h3 : 0 < 0 + v := by linarith
++      have h4 : 0 < 1 + v := by linarith
++      have h5 : 0 < 1 / 2 + v := by linarith
++      have at3 : ∃ n : ℤ, (-1 : ℝ) = n ∧ (n < 0 → True) := ⟨-1, by simp, fun _ => trivial⟩
++      exact ⟨⟨⟨.inl at3, h3⟩, .inl at3, h4⟩, .inl ⟨-1, by simp, fun _ => (mul_pos (mul_pos (Real.rpow_pos_of_pos h3 _) (Real.rpow_pos_of_pos h4 _)) h5).ne'⟩⟩)
++  dsimp only [rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm] at hΦ
++  read_rule at hΦ
++  simp only [K.pow_neg_one, one_mul, inv_three_int_or_iff, p1, toInt, intValue?_eq_some_iff] at hΦ
++  have h1 := hΦ.1.1.1.1.2.2.2
++  norm_num [K.pow_two] at h1
++
++/-- 1.1.1.3 #70 fails over ℂ at `a = 0`, `b = c = d = f = 1`, `e = 1/2`: the integrand is defined near `x = 1`, and
++`(d e - c f)/(b e - a f) = -1` is on the cut of the cube root in the result. -/
++theorem rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_complex : ¬rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm.HoldsForAllExponents .complex := by
++  have K := PowerDerivativeLaws.complex
++  have pd (z : ℂ) : PowerExtension.complex.powDefined z (3⁻¹) ↔ z ∈ Complex.slitPlane := complexWithHeads_powDefined_third_iff HeadInterpretation.none z
++  have pd₂ (z : ℂ) : PowerExtension.complex.powDefined z (2 * 3⁻¹) ↔ z ∈ Complex.slitPlane := complexWithHeads_powDefined_two_thirds_iff HeadInterpretation.none z
++  have pr (u p : ℂ) : PowerExtension.complex.pow u p = u ^ p := rfl
++  have toInt (u : ℂ) : FieldInterpretation.complex.toInt? u = intValue? u := rfl
++  have near {a : ℂ} (ha : a + 1 ∈ Complex.slitPlane) : ∀ᶠ v in 𝓝 (1 : ℂ), a + v ∈ Complex.slitPlane :=
++    (continuousAt_const.add continuousAt_id : ContinuousAt (fun v : ℂ => a + v) 1) (Complex.isOpen_slitPlane.mem_nhds ha)
++  refine not_antiderivativeHoldsForAllExponents_of_result_not_defined (fun s => if s = "a" then 0 else if s = "e" then 2⁻¹ else 1) 1 ?_ ?_ fun h => ?_
++  · norm_num [rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++  · dsimp only [rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm]
++    read_rule
++    simp only [K.pow_neg_one, one_mul, toInt, inv_three_int_or_iff, or_iff_of_two_thirds_not_int, intValue?_eq_some_iff, pd, pd₂, pr]
++    filter_upwards [near (a := 0) (.inl (by simp)), near (a := 1) (.inl (by norm_num)), near (a := 2⁻¹) (.inl (by norm_num))] with v h3 h4 h5
++    have at3 : ∃ n : ℤ, (-1 : ℂ) = n ∧ (n < 0 → True) := exists_int_eq_neg_one trivial
++    have pow_ne {u p : ℂ} (hu : u ∈ Complex.slitPlane) : u ^ p ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl (Complex.slitPlane_ne_zero hu))
++    exact ⟨⟨⟨.inl at3, h3⟩, .inl at3, h4⟩, .inl ⟨-1, by simp, fun _ => mul_ne_zero (mul_ne_zero (pow_ne h3) (pow_ne h4)) (Complex.slitPlane_ne_zero h5)⟩⟩
++  · dsimp only [rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm] at h
++    read_rule at h
++    simp only [K.pow_neg_one, one_mul, toInt, inv_three_int_or_iff, intValue?_eq_some_iff, pd] at h
++    have h1 := h.1.1.1.1.2.2.2
++    norm_num [K.pow_two, Complex.mem_slitPlane_iff] at h1
++
++/-- Keep the printed expression and leave out the cuts of its two logarithms and arctangent. -/
++def rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate : CalculusRule := { rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm with
++  id := rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm.id ++ "AwayFromBranchCutsNondegenerate"
++  conditions := rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm.conditions ++
++    [.ne (.app2 .mul (.var "b") (.var "c")) (.app2 .mul (.var "a") (.var "d")),
++      .ne (.pow (.app2 .mul (.app2 .add (.app2 .mul (.var "d") (.var "e")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "c")) (.var "f"))) (.pow (.app2 .add (.app2 .mul (.var "b") (.var "e")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "f"))) (.int (-1)))) (.pow (.int 3) (.int (-1)))) (.int 0)]
++  offCutComplex := [.app2 .add (.var "e") (.app2 .mul (.var "f") (.var "x")),
++    .app2 .add (.app2 .mul (.pow (.app2 .mul (.app2 .add (.app2 .mul (.var "d") (.var "e")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "c")) (.var "f"))) (.pow (.app2 .add (.app2 .mul (.var "b") (.var "e")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "f"))) (.int (-1)))) (.pow (.int 3) (.int (-1)))) (.pow (.app2 .add (.var "a") (.app2 .mul (.var "b") (.var "x"))) (.app2 .mul (.int 1) (.pow (.int 3) (.int (-1)))))) (.app2 .mul (.int (-1)) (.pow (.app2 .add (.var "c") (.app2 .mul (.var "d") (.var "x"))) (.app2 .mul (.int 1) (.pow (.int 3) (.int (-1)))))),
++    .app2 .add (.int 1) (.pow (.app2 .add (.app2 .mul (.int 1) (.pow (.app2 .root (.int 3) (.int 2)) (.int (-1)))) (.app2 .mul (.app2 .mul (.app2 .mul (.int 2) (.pow (.app2 .mul (.app2 .add (.app2 .mul (.var "d") (.var "e")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "c")) (.var "f"))) (.pow (.app2 .add (.app2 .mul (.var "b") (.var "e")) (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "f"))) (.int (-1)))) (.pow (.int 3) (.int (-1))))) (.pow (.app2 .add (.var "a") (.app2 .mul (.var "b") (.var "x"))) (.app2 .mul (.int 1) (.pow (.int 3) (.int (-1)))))) (.pow (.app2 .mul (.app2 .root (.int 3) (.int 2)) (.pow (.app2 .add (.var "c") (.app2 .mul (.var "d") (.var "x"))) (.app2 .mul (.int 1) (.pow (.int 3) (.int (-1)))))) (.int (-1))))) (.int 2))]
++  description := "Three-linear cube-root antiderivative, off the cuts of its logarithms and its arctangent" }
++
++def rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.heads : List HeadSemantics := []
++
++private theorem rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_thin (E : HeadInterpretation ℂ) :
++    BranchCutsAreThin (FieldInterpretation.complex.withHeadInterpretation E) (PowerExtension.complexWithHeads E)
++      "x" rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.conditions rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.body rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.offCutComplex := by
++  refine branchCutsAreThin_of_hasNonzeroDerivativeNear_or_mem_slitPlane fun env hc t hF e he => ?_
++  simp only [rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate, rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, or_assoc,
++    forall_eq_or_imp, forall_eq] at hc hF he
++  read_rule at hc hF
++  set K := PowerDerivativeLaws.complexWithHeads E
++  have pr (u p : ℂ) : (PowerExtension.complexWithHeads E).pow u p = u ^ p := rfl
++  have toInt (u : ℂ) : (FieldInterpretation.complex.withHeadInterpretation E).toInt? u = intValue? u := rfl
++  simp only [toInt, K.pow_neg_one, one_mul, intValue?_eq_some_iff, inv_three_int_or_iff, or_iff_of_two_thirds_not_int, complexWithHeads_powDefined_third_iff, complexWithHeads_powDefined_two_thirds_iff, pr] at hc hF
++  let a := env "a"; let b := env "b"; let c := env "c"
++  let d := env "d"; let e' := env "e"; let f := env "f"
++  obtain ⟨b0, d0, f0, det, qdef, q0⟩ := hc
++  let q := ((d * e' + -1 * c * f) * (b * e' + -1 * a * f)⁻¹) ^ (3⁻¹ : ℂ)
++  let S := ComplexFunctions.sqrt (3 : ℂ)
++  have sq0 : S ≠ 0 := complex_sqrt_three_ne_zero
++  have qdom := qdef.2.2
++  have ε0 : b * e' + -1 * a * f ≠ 0 := fun h => Complex.slitPlane_ne_zero qdom (by
++    change (d * e' + -1 * c * f) * (b * e' + -1 * a * f)⁻¹ = 0; rw [h, inv_zero, mul_zero])
++  have q3 : q ^ 3 * (b * e' + -1 * a * f) = d * e' + -1 * c * f := cube_root_quotient_cubed_mul qdom
++  have q3' : q ^ 3 * b ≠ d := fun h => by
++    have e1 : f * (b * c - a * d) = 0 := by linear_combination b * q3 - (b * e' + -1 * a * f) * h
++    exact (mul_ne_zero f0 (sub_ne_zero.2 det)) e1
++  have hu := hF.mono fun v hv => hv.1.1.2
++  have hv := hF.mono fun v hv => hv.1.2.2
++  obtain ⟨-, dA⟩ := complex_cube_root_quotient_varies (q := q) (s := S) (k := 1) det q0 sq0 one_ne_zero hu hv
++  have dL := complex_cube_root_difference_varies (q := q) b0 d0 q3' hu hv
++  have sq (u : ℂ) : (FieldInterpretation.complex.withHeadInterpretation E).root u 2 = ComplexFunctions.sqrt u := rfl
++  have sr : (FieldInterpretation.complex.withHeadInterpretation E).rootDefined 3 2 :=
++    ⟨intValue_complex_two, .inl (by simp)⟩
++  rcases he with rfl | rfl | rfl
++  · refine ⟨.of_forall fun v => by simp [DefinedWithPowers], .inl ?_⟩
++    refine ⟨fun _ => f, .of_forall fun v => ⟨?_, f0⟩⟩
++    simpa only [evalWithPowers, Function.update_of_ne (by decide : "e" ≠ "x"),
++      Function.update_of_ne (by decide : "f" ≠ "x"), Function.update_self, mul_one] using
++        ((hasDerivAt_id' v).const_mul f).const_add e'
++  · refine ⟨?_, .inl ?_⟩
++    · filter_upwards [hu, hv] with v hU hV
++      read_rule
++      simp only [K.pow_neg_one, one_mul, toInt, inv_three_int_or_iff, intValue?_eq_some_iff,
++        complexWithHeads_powDefined_third_iff]
++      exact ⟨⟨⟨.inl (exists_int_eq_neg_one ε0), .inl (exists_int_eq_neg_one trivial), qdom⟩, .inl (exists_int_eq_neg_one trivial), hU⟩, .inl (exists_int_eq_neg_one trivial), hV⟩
++    · simp only [evalWithPowers, String.reduceEq, ne_eq, not_false_eq_true, Function.update_of_ne,
++        Function.update_self, Int.cast_ofNat, Int.cast_neg, Int.cast_one, K.pow_neg_one, pr, one_mul]
++      convert dL using 1
++      funext v
++      dsimp only [q, a, b, c, d, e', f]
++      ring
++  · refine ⟨?_, ?_⟩
++    · filter_upwards [hu, hv] with v hU hV
++      read_rule
++      simp only [K.pow_neg_one, one_mul, toInt, inv_three_int_or_iff, intValue?_eq_some_iff,
++        complexWithHeads_powDefined_third_iff, pr, sq]
++      let z := (c + d * v) ^ (3⁻¹ : ℂ)
++      have z0 : z ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl (Complex.slitPlane_ne_zero hV))
++      refine ⟨?_, .inl ⟨2, by norm_num, by omega⟩⟩
++      repeat' first | assumption | exact Or.inl (exists_int_eq_neg_one trivial) |
++        exact Or.inl (exists_int_eq_neg_one (mul_ne_zero sq0 z0)) | exact Or.inl (exists_int_eq_neg_one sq0) | apply And.intro
++    · simp only [evalWithPowers, String.reduceEq, ne_eq, not_false_eq_true, Function.update_of_ne,
++        Function.update_self, Int.cast_ofNat, Int.cast_neg, Int.cast_one, K.pow_neg_one, K.pow_two, pr, sq, one_mul]
++      have eq (v : ℂ) := cube_root_arctangent_argument S q ((a + b * v) ^ (3⁻¹ : ℂ)) ((c + d * v) ^ (3⁻¹ : ℂ))
++      dsimp only [q, S, a, b, c, d, e', f] at eq
++      simp_rw [eq]
++      exact dA
++
++/-- Instance: `a = 2`, `b = c = d = f = 1`, `e = 3`, at `x = 0`. -/
++theorem rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex : rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.HoldsForAllExponentsWithHeads rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.heads .complex := by
++  refine holdsForAllExponentsWithHeads_awayFromBranchCuts_result (by decide) (by simp [AllHeadsHaveMeaning, rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate.heads])
++    (fun E _ => rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_thin E) fun E _ env hc t hF hC => ?_
++  simp only [rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate, rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, or_assoc,
++    forall_eq_or_imp, forall_eq] at hc hF hC ⊢
++  read_rule at hc hF hC ⊢
++  obtain ⟨pr, toInt, sq, sr, ac, ad, lc, ld, pd, pd₂⟩ := cube_root_readings_away_from_cuts E
++  simp only [pr, Complex.cpow_neg_one, Complex.cpow_two, toInt, intValue?_eq_some_iff, inv_three_int_or_iff, or_iff_of_two_thirds_not_int,
++    pd, pd₂, sq, ac, ad, lc, ld, one_mul, neg_mul,
++    ← sub_eq_add_neg] at hc hF hC ⊢
++  let a := env "a"; let b := env "b"; let c := env "c"
++  let d := env "d"; let e' := env "e"; let f := env "f"
++  obtain ⟨_, d0, f0, det, qdef, q0⟩ := hc
++  let q := ((d * e' - c * f) * (b * e' - a * f)⁻¹) ^ (3⁻¹ : ℂ)
++  let S := ComplexFunctions.sqrt (3 : ℂ)
++  have sq0 : S ≠ 0 := complex_sqrt_three_ne_zero
++  have qdom : (d * e' - c * f) * (b * e' - a * f)⁻¹ ∈ Complex.slitPlane := qdef.2.2
++  have ε0 : b * e' - a * f ≠ 0 := fun h => Complex.slitPlane_ne_zero qdom (by rw [h, inv_zero, mul_zero])
++  have δ0 : d * e' - c * f ≠ 0 := fun h => Complex.slitPlane_ne_zero qdom (by rw [h, zero_mul])
++  have q3 : q ^ 3 * (b * e' - a * f) = d * e' - c * f := cube_root_quotient_cubed_mul qdom
++  have hu := hF.mono fun v hv => hv.1.1.2
++  have hv := hF.mono fun v hv => hv.1.2.2
++  have arg (v : ℂ) := cube_root_arctangent_argument S q ((a + b * v) ^ (3⁻¹ : ℂ)) ((c + d * v) ^ (3⁻¹ : ℂ))
++  refine ⟨?_, ?_⟩
++  · filter_upwards [hu, hv, hC] with v hU hV ⟨hW, hL, hA⟩
++    let z := (c + d * v) ^ (3⁻¹ : ℂ)
++    have z0 : z ≠ 0 := Complex.cpow_ne_zero_iff.mpr (.inl (Complex.slitPlane_ne_zero hV))
++    have den := mul_ne_zero (two_ne_zero (α := ℂ)) δ0
++    repeat' first
++      | assumption
++      | exact Or.inl (exists_int_eq_neg_one trivial)
++      | exact Or.inl (exists_int_eq_neg_one δ0)
++      | exact Or.inl (exists_int_eq_neg_one den)
++      | exact Or.inl (exists_int_eq_neg_one (mul_ne_zero sq0 z0))
++      | exact Or.inl (exists_int_eq_neg_one sq0)
++      | apply And.intro
++  · obtain ⟨hW, hL, hA⟩ := hC.self_of_nhds
++    dsimp only [q, S, a, b, c, d, e', f] at arg
++    rw [arg] at hA
++    have D := hasDerivAt_complex_cube_root_linear_quotient (q := q) hu.self_of_nhds hv.self_of_nhds hW q3 δ0 det
++      complex_sqrt_three_sq hA hL
++    rw [cpow_two_thirds]
++    refine D.congr_of_eventuallyEq (.of_forall fun v => ?_)
++    dsimp only
++    rw [← arg]
++    ring
++
++end
++
+ end OSR.Rubi
+diff --git a/OSR/Toolkit/ComplexCubeRootLinearQuotient.lean b/OSR/Toolkit/ComplexCubeRootLinearQuotient.lean
+new file mode 100644
+index 00000000..e65dd1a4
+--- /dev/null
++++ b/OSR/Toolkit/ComplexCubeRootLinearQuotient.lean
+@@ -0,0 +1,125 @@
++module
++
++public import OSR.Toolkit.BranchCuts
++public import OSR.Toolkit.ComplexCubeRootQuotient
++import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
++import OSR.Toolkit.BranchCutShapes
++import OSR.Toolkit.Nonconstant
++import OSR.Toolkit.SquareRootRatio
++
++@[expose] public section
++
++/-!
++# Cube roots of two linear forms over a third linear form, over ℂ
++
++The antiderivative of `1/((a + b x)^(1/3) (c + d x)^(2/3) (e + f x))` off the cuts of its two logarithms and its
++arctangent, and the proof that the argument of the second logarithm is not constant near any point.
++-/
++
++namespace OSR.Toolkit
++
++open OSR OSR.Calculus OSR.FractionalPower Filter Topology
++
++/-- The derivative of the result of 1.1.1.3 #21, with `r = (a + b x)^(1/3)`, `z = (c + d x)^(1/3)`, `w = e + f x`,
++`δ = d e - c f`, `ε = b e - a f`, and `ρ = a d - b c`. -/
++theorem cube_root_linear_quotient_value {𝕜 : Type} [Field 𝕜] [CharZero 𝕜] {q b d f r z w δ ε ρ : 𝕜}
++    (hq : q ^ 3 * ε = δ) (δ0 : δ ≠ 0) (r0 : r ≠ 0) (z0 : z ≠ 0) (ρ0 : ρ ≠ 0)
++    (h1 : δ * r ^ 3 - ε * z ^ 3 = ρ * w) (h2 : d * r ^ 3 - b * z ^ 3 = ρ) (h3 : δ * b - ε * d = ρ * f)
++    (n1 : q ^ 2 * r ^ 2 + q * r * z + z ^ 2 ≠ 0) (n2 : q * r - z ≠ 0) :
++    q * δ⁻¹ * (-(3 * 2⁻¹) * (z ^ 2 * (q ^ 2 * r ^ 2 + q * r * z + z ^ 2)⁻¹) *
++        (q * r * z⁻¹ * (3⁻¹ * (b * z ^ 3 - d * r ^ 3) * (r ^ 3 * z ^ 3)⁻¹))) + q * (2 * δ)⁻¹ * (f * w⁻¹) +
++      -(3 * q * (2 * δ)⁻¹ * ((q * r - z)⁻¹ * (q * (3⁻¹ * r * (r ^ 3)⁻¹ * b) - 3⁻¹ * z * (z ^ 3)⁻¹ * d))) =
++      (r * z ^ 2 * w)⁻¹ := by
++  subst hq
++  have q0 : q ≠ 0 := by rintro rfl; simp at δ0
++  have ε0 := right_ne_zero_of_mul δ0
++  have ew : w = ε * ((q ^ 2 * r ^ 2 + q * r * z + z ^ 2) * (q * r - z)) / ρ := by
++    rw [eq_div_iff ρ0]; linear_combination -h1
++  have ef : f = (q ^ 3 * ε * b - ε * d) / ρ := by rw [eq_div_iff ρ0]; linear_combination -h3
++  have e2 : b * z ^ 3 - d * r ^ 3 = -ρ := by linear_combination -h2
++  obtain ⟨N, hN⟩ : ∃ N, N = q ^ 2 * r ^ 2 + q * r * z + z ^ 2 := ⟨_, rfl⟩
++  obtain ⟨M, hM⟩ : ∃ M, M = q * r - z := ⟨_, rfl⟩
++  rw [← hN] at n1 ew ⊢
++  rw [← hM] at n2 ew ⊢
++  rw [ew, ef, e2]
++  clear ew ef e2 h1 h3
++  field_simp
++  rw [hN, hM, ← h2]
++  ring
++
++/-- The antiderivative of `1/((a + b x)^(1/3) (c + d x)^(2/3) (e + f x))` over ℂ, off the cuts of its two logarithms
++and its arctangent. Here `q` is any cube root of `(d e - c f)/(b e - a f)`. -/
++theorem hasDerivAt_complex_cube_root_linear_quotient {a b c d e f q s t : ℂ}
++    (hu : a + b * t ∈ Complex.slitPlane) (hv : c + d * t ∈ Complex.slitPlane) (hw : e + f * t ∈ Complex.slitPlane)
++    (hq : q ^ 3 * (b * e - a * f) = d * e - c * f) (hδ : d * e - c * f ≠ 0) (hρ : b * c ≠ a * d) (hs : s ^ 2 = 3)
++    (hA : 1 + ((1 + 2 * (q * (a + b * t) ^ (3⁻¹ : ℂ) * ((c + d * t) ^ (3⁻¹ : ℂ))⁻¹)) * s⁻¹) ^ 2 ∈ Complex.slitPlane)
++    (hL : q * (a + b * t) ^ (3⁻¹ : ℂ) - (c + d * t) ^ (3⁻¹ : ℂ) ∈ Complex.slitPlane) :
++    HasDerivAt (fun x => q * (d * e - c * f)⁻¹ *
++          (-s * Complex.arctan ((1 + 2 * (q * (a + b * x) ^ (3⁻¹ : ℂ) * ((c + d * x) ^ (3⁻¹ : ℂ))⁻¹)) * s⁻¹)) +
++        q * (2 * (d * e - c * f))⁻¹ * Complex.log (e + f * x) +
++        -(3 * q * (2 * (d * e - c * f))⁻¹ * Complex.log (q * (a + b * x) ^ (3⁻¹ : ℂ) - (c + d * x) ^ (3⁻¹ : ℂ))))
++      (((a + b * t) ^ (3⁻¹ : ℂ) * ((c + d * t) ^ (3⁻¹ : ℂ)) ^ 2 * (e + f * t))⁻¹) t := by
++  have lin (z m : ℂ) : HasDerivAt (fun x => z + m * x) m t := by
++    simpa only [mul_one] using ((hasDerivAt_id' t).const_mul m).const_add z
++  have hY := (complex_third_power_quotient (lin a b) (lin c d) hu hv (q := q)).2
++  obtain ⟨r3, r0, dr⟩ := complex_third_power_and_derivative (lin a b) hu
++  obtain ⟨z3, z0, dz⟩ := complex_third_power_and_derivative (lin c d) hv
++  dsimp only at hY r3 r0 dr z3 z0 dz
++  have dA := ((Toolkit.ArctanDerivativeLaws.complex_away_from_log_cut HeadInterpretation.none).arctan _ hA).comp t
++    (((hY.const_mul 2).const_add 1).mul_const s⁻¹)
++  have dW := (Complex.hasDerivAt_log hw).comp t (lin e f)
++  have dL := (Complex.hasDerivAt_log hL).comp t ((dr.const_mul q).fun_sub dz)
++  have s0 : s ≠ 0 := by rintro rfl; norm_num at hs
++  refine (((dA.const_mul (-s)).const_mul (q * (d * e - c * f)⁻¹)).add (dW.const_mul (q * (2 * (d * e - c * f))⁻¹))
++    |>.add (dL.const_mul (3 * q * (2 * (d * e - c * f))⁻¹)).fun_neg).congr_deriv ?_
++  have w0 := Complex.slitPlane_ne_zero hw
++  have n2 := Complex.slitPlane_ne_zero hL
++  have hA0 := Complex.slitPlane_ne_zero hA
++  have ρ0 : a * d - b * c ≠ 0 := sub_ne_zero.2 (Ne.symm hρ)
++  have h1 : (d * e - c * f) * (a + b * t) - (b * e - a * f) * (c + d * t) = (a * d - b * c) * (e + f * t) := by ring
++  have h2 : d * (a + b * t) - b * (c + d * t) = a * d - b * c := by ring
++  have h3 : (d * e - c * f) * b - (b * e - a * f) * d = (a * d - b * c) * f := by ring
++  generalize e + f * t = w at *
++  generalize (a + b * t) ^ (3⁻¹ : ℂ) = r at *
++  generalize (c + d * t) ^ (3⁻¹ : ℂ) = z at *
++  generalize a + b * t = u at *
++  generalize c + d * t = v at *
++  subst r3 z3
++  have eq : 1 + ((1 + 2 * (q * r * z⁻¹)) * s⁻¹) ^ 2 = 4 * 3⁻¹ * ((q ^ 2 * r ^ 2 + q * r * z + z ^ 2) * (z ^ 2)⁻¹) := by
++    rw [mul_pow, inv_pow, hs]
++    field_simp
++    ring
++  rw [eq] at hA0 ⊢
++  have n1 : q ^ 2 * r ^ 2 + q * r * z + z ^ 2 ≠ 0 := left_ne_zero_of_mul (right_ne_zero_of_mul hA0)
++  rw [← cube_root_linear_quotient_value hq hδ r0 z0 ρ0 h1 h2 h3 n1 n2]
++  generalize q * r * z⁻¹ * (3⁻¹ * (b * z ^ 3 - d * r ^ 3) * (r ^ 3 * z ^ 3)⁻¹) = Y'
++  field_simp
++  ring
++
++/-- `q (a + b x)^(1/3) - (c + d x)^(1/3)` is not constant near any point. -/
++theorem complex_cube_root_difference_varies {a b c d q t : ℂ} (b0 : b ≠ 0) (d0 : d ≠ 0) (h : q ^ 3 * b ≠ d)
++    (hu : ∀ᶠ v in 𝓝 t, a + b * v ∈ Complex.slitPlane) (hv : ∀ᶠ v in 𝓝 t, c + d * v ∈ Complex.slitPlane) :
++    HasNonzeroDerivativeNear t fun v => q * (a + b * v) ^ (3⁻¹ : ℂ) - (c + d * v) ^ (3⁻¹ : ℂ) := by
++  have lin (z m v : ℂ) : HasDerivAt (fun x => z + m * x) m v := by
++    simpa only [mul_one] using ((hasDerivAt_id' v).const_mul m).const_add z
++  have D : ∀ᶠ v in 𝓝 t, HasDerivAt (fun v => q * (a + b * v) ^ (3⁻¹ : ℂ) - (c + d * v) ^ (3⁻¹ : ℂ))
++      (q * (3⁻¹ * (a + b * v) ^ (3⁻¹ : ℂ) * (a + b * v)⁻¹ * b) - 3⁻¹ * (c + d * v) ^ (3⁻¹ : ℂ) * (c + d * v)⁻¹ * d) v := by
++    filter_upwards [hu, hv] with v h1 h2
++    exact ((complex_third_power_and_derivative (lin a b v) h1).2.2.const_mul q).fun_sub (complex_third_power_and_derivative (lin c d v) h2).2.2
++  refine .of_not_eventually_const (D.mono fun v h => h.differentiableAt) fun hc => ?_
++  have k : b ^ 2 * d ^ 2 * (q ^ 3 * b - d) ≠ 0 := mul_ne_zero (mul_ne_zero (pow_ne_zero 2 b0) (pow_ne_zero 2 d0)) (sub_ne_zero.2 h)
++  refine (hasNonzeroDerivativeNear_of_quadratic (t := t) (f := fun v => q ^ 3 * b ^ 3 * (c + d * v) ^ 2 - d ^ 3 * (a + b * v) ^ 2)
++    (a := q ^ 3 * b ^ 3 * c ^ 2 - d ^ 3 * a ^ 2) (b := 2 * (q ^ 3 * b ^ 3 * c * d - d ^ 3 * a * b)) k fun v => by ring).not_const 0 ?_
++  filter_upwards [eventually_eventually_nhds.2 hc, D, hu, hv] with v h1 h2 h3 h4
++  have e := h2.unique ((hasDerivAt_const v _).congr_of_eventuallyEq h1)
++  obtain ⟨r3, r0, -⟩ := complex_third_power_and_derivative (lin a b v) h3
++  obtain ⟨z3, z0, -⟩ := complex_third_power_and_derivative (lin c d v) h4
++  dsimp only at r3 r0 z3 z0
++  generalize (a + b * v) ^ (3⁻¹ : ℂ) = r at *
++  generalize (c + d * v) ^ (3⁻¹ : ℂ) = z at *
++  rw [← r3, ← z3] at e ⊢
++  field_simp at e
++  have e1 : q * b * z ^ 2 = d * r ^ 2 := by linear_combination e
++  linear_combination ((q * b * z ^ 2) ^ 2 + q * b * z ^ 2 * (d * r ^ 2) + (d * r ^ 2) ^ 2) * e1
++
++end OSR.Toolkit
+diff --git a/OSR/Toolkit/ComplexCubeRootPowers.lean b/OSR/Toolkit/ComplexCubeRootPowers.lean
+new file mode 100644
+index 00000000..b06ec524
+--- /dev/null
++++ b/OSR/Toolkit/ComplexCubeRootPowers.lean
+@@ -0,0 +1,75 @@
++module
++
++public import OSR.Toolkit.BranchCutLogarithm
++import OSR.Toolkit.CubeRootConstants
++import OSR.Toolkit.IntegerLiterals
++
++@[expose] public section
++
++/-!
++# Powers with the exponents 1/3 and 2/3 over ℂ
++
++Where these powers are defined, and the small identities that the proofs of the cube-root rules of section 1.1.1.3 share.
++-/
++
++namespace OSR.Toolkit
++
++open OSR OSR.Calculus OSR.FractionalPower Filter Topology
++
++/-- A cube root over ℂ is defined exactly off the cut. -/
++theorem complexWithHeads_powDefined_third_iff (E : HeadInterpretation ℂ) (z : ℂ) :
++    ((PowerExtension.complexWithHeads E).powDefined z (3⁻¹)) ↔ z ∈ Complex.slitPlane := by
++  change z ∈ Complex.slitPlane ∨ (z ≠ 0 ∧ ∃ k : ℤ, (3⁻¹ : ℂ) = k) ↔ _
++  refine or_iff_left_of_imp fun ⟨_, k, h⟩ => ?_
++  exact ((inv_three_int_or_iff (Q := fun _ => True) (p := False)).1 (.inl ⟨k, h, trivial⟩)).elim
++
++/-- The power `2/3` over ℂ is defined exactly off the cut. -/
++theorem complexWithHeads_powDefined_two_thirds_iff (E : HeadInterpretation ℂ) (z : ℂ) :
++    ((PowerExtension.complexWithHeads E).powDefined z (2 * 3⁻¹)) ↔ z ∈ Complex.slitPlane := by
++  change z ∈ Complex.slitPlane ∨ (z ≠ 0 ∧ ∃ k : ℤ, (2 * 3⁻¹ : ℂ) = k) ↔ _
++  refine or_iff_left_of_imp fun ⟨_, k, h⟩ => ?_
++  exact ((or_iff_of_two_thirds_not_int (Q := fun _ => True) (p := False)).1 (.inl ⟨k, h, trivial⟩)).elim
++
++/-- The square of the complex square root of 3 is 3. -/
++theorem complex_sqrt_three_sq : ComplexFunctions.sqrt (3 : ℂ) ^ 2 = 3 := by
++  apply InterpretationLaws.complex.root_sq
++  exact ⟨intValue_complex_two, Or.inl (by simp)⟩
++
++/-- The complex square root of 3 is not 0. -/
++theorem complex_sqrt_three_ne_zero : ComplexFunctions.sqrt (3 : ℂ) ≠ 0 := fun h => by
++  have e := complex_sqrt_three_sq
++  norm_num [h] at e
++
++/-- The exponent `-1` is an integer; a negative integer exponent only needs its condition `p`. -/
++theorem exists_int_eq_neg_one {p : Prop} (h : p) : ∃ n : ℤ, (-1 : ℂ) = n ∧ (n < 0 → p) :=
++  ⟨-1, by simp, fun _ => h⟩
++
++/-- The cube of the cube root of a quotient, times the denominator, is the numerator. -/
++theorem cube_root_quotient_cubed_mul {N M : ℂ} (h : N * M⁻¹ ∈ Complex.slitPlane) :
++    ((N * M⁻¹) ^ (3⁻¹ : ℂ)) ^ 3 * M = N := by
++  have M0 : M ≠ 0 := fun h0 => Complex.slitPlane_ne_zero h (by rw [h0, inv_zero, mul_zero])
++  rw [← Complex.cpow_nat_mul, show (↑(3 : ℕ) * 3⁻¹ : ℂ) = 1 by norm_num, Complex.cpow_one, mul_assoc, inv_mul_cancel₀ M0, mul_one]
++
++/-- The power `2/3` is the square of the cube root. -/
++theorem cpow_two_thirds (z : ℂ) : z ^ (2 * 3⁻¹ : ℂ) = (z ^ (3⁻¹ : ℂ)) ^ 2 := Complex.cpow_nat_mul z 2 3⁻¹
++
++/-- The printed argument of the arctangent over one denominator. -/
++theorem cube_root_arctangent_argument (s q r z : ℂ) : s⁻¹ + 2 * q * r * (s * z)⁻¹ = (1 + 2 * (q * r * z⁻¹)) * s⁻¹ := by
++  rw [mul_inv_rev]; ring
++
++/-- What the functions and powers of a cube-root rule are off the cuts of its logarithm and its arctangent. -/
++theorem cube_root_readings_away_from_cuts (E : HeadInterpretation ℂ) :
++    (∀ u p : ℂ, (powerAwayFromLogCut E).pow u p = u ^ p) ∧
++      (∀ u : ℂ, (complexAwayFromLogCut E).toInt? u = intValue? u) ∧
++      (∀ u : ℂ, (complexAwayFromLogCut E).root u 2 = ComplexFunctions.sqrt u) ∧
++      (complexAwayFromLogCut E).rootDefined 3 2 ∧
++      (∀ u : ℂ, (complexAwayFromLogCut E).arctan u = Complex.arctan u) ∧
++      (∀ u : ℂ, (complexAwayFromLogCut E).arctanDefined u ↔ 1 + u ^ 2 ∈ Complex.slitPlane) ∧
++      (∀ u : ℂ, (complexAwayFromLogCut E).ln u = Complex.log u) ∧
++      (∀ u : ℂ, (complexAwayFromLogCut E).lnDefined u ↔ u ∈ Complex.slitPlane) ∧
++      (∀ z : ℂ, (powerAwayFromLogCut E).powDefined z (3⁻¹) ↔ z ∈ Complex.slitPlane) ∧
++      ∀ z : ℂ, (powerAwayFromLogCut E).powDefined z (2 * 3⁻¹) ↔ z ∈ Complex.slitPlane :=
++  ⟨fun _ _ => rfl, fun _ => rfl, fun _ => rfl, ⟨intValue_complex_two, .inl (by simp)⟩, fun _ => rfl, fun _ => .rfl,
++    fun _ => rfl, fun _ => .rfl, complexWithHeads_powDefined_third_iff E, complexWithHeads_powDefined_two_thirds_iff E⟩
++
++end OSR.Toolkit
+diff --git a/OSR/Toolkit/ComplexCubeRootSquaredQuotient.lean b/OSR/Toolkit/ComplexCubeRootSquaredQuotient.lean
+new file mode 100644
+index 00000000..cd0354a0
+--- /dev/null
++++ b/OSR/Toolkit/ComplexCubeRootSquaredQuotient.lean
+@@ -0,0 +1,176 @@
++module
++
++public import OSR.Toolkit.BranchCuts
++import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
++import OSR.Toolkit.BranchCutShapes
++import OSR.Toolkit.ComplexCubeRootQuotient
++import OSR.Toolkit.Nonconstant
++import OSR.Toolkit.SquareRootRatio
++
++@[expose] public section
++
++/-!
++# The square of a cube root over a cube root, over ℂ
++
++The antiderivative of `1/((a + b x) (c + d x)^(1/3) (e + f x)^(1/3))` for `2 b d e = b c f + a d f`, off the cuts of its two
++logarithms and its arctangent, and the proof that the arguments of the second logarithm and of the arctangent are
++not constant near any point.
++-/
++
++namespace OSR.Toolkit
++
++open OSR OSR.Calculus OSR.FractionalPower Filter Topology
++
++/-- The derivative of the result of 1.1.1.3 #55, with `u = a + b x`, `z = (c + d x)^(1/3)`, `r = (e + f x)^(1/3)` and
++`k = b c - a d`. -/
++theorem cube_root_squared_linear_quotient_value {𝕜 : Type} [Field 𝕜] [CharZero 𝕜] {p b d f k u r z : 𝕜}
++    (h1 : b * z ^ 3 - d * u = k) (h2 : b ^ 2 * r ^ 3 = k * p ^ 3 * (2 * b * z ^ 3 - k)) (hf : f * b = 2 * d * k * p ^ 3)
++    (p0 : p ≠ 0) (b0 : b ≠ 0) (d0 : d ≠ 0) (k0 : k ≠ 0) (u0 : u ≠ 0) (r0 : r ≠ 0) (z0 : z ≠ 0) :
++    (2 * p * k)⁻¹ * -(b * u⁻¹) + (2 * p * k)⁻¹ * (-(3 * 2⁻¹) * (r ^ 2 * (p ^ 2 * z ^ 4 + p * z ^ 2 * r + r ^ 2)⁻¹) *
++        (p * z ^ 2 * r⁻¹ * (3⁻¹ * (2 * d * r ^ 3 - f * z ^ 3) * (z ^ 3 * r ^ 3)⁻¹))) +
++      3 * (4 * p * k)⁻¹ * ((p * z ^ 2 - r)⁻¹ * (p * (2 * z * (3⁻¹ * z * (z ^ 3)⁻¹ * d)) - 3⁻¹ * r * (r ^ 3)⁻¹ * f)) =
++      (u * z * r)⁻¹ := by
++  obtain ⟨N, hN⟩ : ∃ N, N = p ^ 2 * z ^ 4 + p * z ^ 2 * r + r ^ 2 := ⟨_, rfl⟩
++  obtain ⟨M, hM⟩ : ∃ M, M = p * z ^ 2 - r := ⟨_, rfl⟩
++  have hNM : N * M * b ^ 2 = p ^ 3 * d ^ 2 * u ^ 2 := by
++    rw [hN, hM]; linear_combination -h2 + p ^ 3 * (b * z ^ 3 - k + d * u) * h1
++  have hNM0 : N * M * b ^ 2 ≠ 0 := hNM ▸ mul_ne_zero (mul_ne_zero (pow_ne_zero 3 p0) (pow_ne_zero 2 d0)) (pow_ne_zero 2 u0)
++  have N0 : N ≠ 0 := left_ne_zero_of_mul (left_ne_zero_of_mul hNM0)
++  have M0 : M ≠ 0 := right_ne_zero_of_mul (left_ne_zero_of_mul hNM0)
++  have ef : f = 2 * d * k * p ^ 3 * b⁻¹ := by rw [← hf, mul_inv_cancel_right₀ b0]
++  have e1 : 2 * d * r ^ 3 - f * z ^ 3 = 2 * d ^ 2 * k * p ^ 3 * u * (b ^ 2)⁻¹ := by
++    rw [ef]; field_simp; linear_combination h2 + k * p ^ 3 * h1
++  have eN : N⁻¹ = M * b ^ 2 * (p ^ 3 * d ^ 2 * u ^ 2)⁻¹ := by rw [← hNM]; field_simp
++  have eM : M⁻¹ = N * b ^ 2 * (p ^ 3 * d ^ 2 * u ^ 2)⁻¹ := by rw [← hNM]; field_simp
++  rw [← hN, ← hM, e1, eN, eM, ef]
++  clear eN eM ef e1 hNM hNM0 N0 M0
++  field_simp
++  rw [hN, hM]
++  linear_combination 4 * (p * z ^ 2 + r) * h2 + 4 * p ^ 2 * (b * z * r ^ 2 + p ^ 2 * k * z ^ 2 + p * k * r) * h1
++
++/-- `p (c + d x)^(2/3) / (e + f x)^(1/3)`. -/
++theorem hasDerivAt_complex_cube_root_squared_quotient {c d e f p t : ℂ}
++    (hv : c + d * t ∈ Complex.slitPlane) (hw : e + f * t ∈ Complex.slitPlane) :
++    HasDerivAt (fun x => p * ((c + d * x) ^ (3⁻¹ : ℂ)) ^ 2 * ((e + f * x) ^ (3⁻¹ : ℂ))⁻¹)
++      (p * ((c + d * t) ^ (3⁻¹ : ℂ)) ^ 2 * ((e + f * t) ^ (3⁻¹ : ℂ))⁻¹ *
++        (3⁻¹ * (2 * d * (e + f * t) - f * (c + d * t)) * ((c + d * t) * (e + f * t))⁻¹)) t := by
++  have lin (z m : ℂ) : HasDerivAt (fun x => z + m * x) m t := by
++    simpa only [mul_one] using ((hasDerivAt_id' t).const_mul m).const_add z
++  obtain ⟨-, z0, dz⟩ := complex_third_power_and_derivative (lin c d) hv
++  obtain ⟨-, r0, dr⟩ := complex_third_power_and_derivative (lin e f) hw
++  have v0 := Complex.slitPlane_ne_zero hv
++  have w0 := Complex.slitPlane_ne_zero hw
++  refine (((dz.fun_pow 2).const_mul p).fun_mul (dr.fun_inv r0)).congr_deriv ?_
++  dsimp only at z0 r0 ⊢
++  generalize (c + d * t) ^ (3⁻¹ : ℂ) = z at *
++  generalize (e + f * t) ^ (3⁻¹ : ℂ) = r at *
++  generalize c + d * t = v at *
++  generalize e + f * t = w at *
++  push_cast
++  field_simp
++  ring
++
++/-- `p (c + d x)^(2/3) - (e + f x)^(1/3)` and its derivative. -/
++theorem hasDerivAt_complex_cube_root_squared_difference {c d e f p t : ℂ}
++    (hv : c + d * t ∈ Complex.slitPlane) (hw : e + f * t ∈ Complex.slitPlane) :
++    HasDerivAt (fun x => p * ((c + d * x) ^ (3⁻¹ : ℂ)) ^ 2 - (e + f * x) ^ (3⁻¹ : ℂ))
++      (p * (2 * (c + d * t) ^ (3⁻¹ : ℂ) * (3⁻¹ * (c + d * t) ^ (3⁻¹ : ℂ) * (c + d * t)⁻¹ * d)) -
++        3⁻¹ * (e + f * t) ^ (3⁻¹ : ℂ) * (e + f * t)⁻¹ * f) t := by
++  have lin (z m : ℂ) : HasDerivAt (fun x => z + m * x) m t := by
++    simpa only [mul_one] using ((hasDerivAt_id' t).const_mul m).const_add z
++  have dz := (complex_third_power_and_derivative (lin c d) hv).2.2
++  have dr := (complex_third_power_and_derivative (lin e f) hw).2.2
++  exact (((dz.fun_pow 2).const_mul p).fun_sub dr).congr_deriv (by norm_num)
++
++/-- The antiderivative of `1/((a + b x) (c + d x)^(1/3) (e + f x)^(1/3))` over ℂ, off the cuts of its two logarithms and its
++arctangent. Here `p` is any cube root of `b (b e - a f)/(b c - a d)^2`. -/
++theorem hasDerivAt_complex_cube_root_squared_linear_quotient {a b c d e f p s t : ℂ}
++    (hu : a + b * t ∈ Complex.slitPlane) (hv : c + d * t ∈ Complex.slitPlane) (hw : e + f * t ∈ Complex.slitPlane)
++    (hrel : 2 * b * d * e - b * c * f - a * d * f = 0) (hp : p ^ 3 * (b * c - a * d) ^ 2 = b * (b * e - a * f))
++    (p0 : p ≠ 0) (b0 : b ≠ 0) (d0 : d ≠ 0) (k0 : b * c - a * d ≠ 0) (hs : s ^ 2 = 3)
++    (hA : 1 + ((1 + 2 * (p * ((c + d * t) ^ (3⁻¹ : ℂ)) ^ 2 * ((e + f * t) ^ (3⁻¹ : ℂ))⁻¹)) * s⁻¹) ^ 2 ∈ Complex.slitPlane)
++    (hL : p * ((c + d * t) ^ (3⁻¹ : ℂ)) ^ 2 - (e + f * t) ^ (3⁻¹ : ℂ) ∈ Complex.slitPlane) :
++    HasDerivAt (fun x => (2 * p * (b * c - a * d))⁻¹ * -Complex.log (a + b * x) + (2 * p * (b * c - a * d))⁻¹ *
++          (-s * Complex.arctan ((1 + 2 * (p * ((c + d * x) ^ (3⁻¹ : ℂ)) ^ 2 * ((e + f * x) ^ (3⁻¹ : ℂ))⁻¹)) * s⁻¹)) +
++        3 * (4 * p * (b * c - a * d))⁻¹ * Complex.log (p * ((c + d * x) ^ (3⁻¹ : ℂ)) ^ 2 - (e + f * x) ^ (3⁻¹ : ℂ)))
++      (((a + b * t) * (c + d * t) ^ (3⁻¹ : ℂ) * (e + f * t) ^ (3⁻¹ : ℂ))⁻¹) t := by
++  have lin (z m : ℂ) : HasDerivAt (fun x => z + m * x) m t := by
++    simpa only [mul_one] using ((hasDerivAt_id' t).const_mul m).const_add z
++  obtain ⟨z3, z0, -⟩ := complex_third_power_and_derivative (lin c d) hv
++  obtain ⟨r3, r0, -⟩ := complex_third_power_and_derivative (lin e f) hw
++  have dA := ((Toolkit.ArctanDerivativeLaws.complex_away_from_log_cut HeadInterpretation.none).arctan _ hA).comp t
++    (((hasDerivAt_complex_cube_root_squared_quotient (p := p) hv hw).const_mul 2 |>.const_add 1).mul_const s⁻¹)
++  have dU := (Complex.hasDerivAt_log hu).comp t (lin a b)
++  have dL := (Complex.hasDerivAt_log hL).comp t (hasDerivAt_complex_cube_root_squared_difference hv hw)
++  have s0 : s ≠ 0 := by rintro rfl; norm_num at hs
++  refine ((dU.fun_neg.const_mul (2 * p * (b * c - a * d))⁻¹).add ((dA.const_mul (-s)).const_mul (2 * p * (b * c - a * d))⁻¹)
++    |>.add (dL.const_mul (3 * (4 * p * (b * c - a * d))⁻¹))).congr_deriv ?_
++  have hA0 := Complex.slitPlane_ne_zero hA
++  have hf : f * b = 2 * d * (b * c - a * d) * p ^ 3 := mul_right_cancel₀ k0 (by linear_combination -2 * d * hp - b * hrel)
++  have h1 : b * (c + d * t) - d * (a + b * t) = b * c - a * d := by ring
++  have h2 : b ^ 2 * (e + f * t) = (b * c - a * d) * p ^ 3 * (2 * b * (c + d * t) - (b * c - a * d)) := by
++    refine mul_left_cancel₀ (mul_ne_zero two_ne_zero d0) ?_
++    linear_combination b * hrel + (2 * b * d * t + b * c + a * d) * hf
++  dsimp only at z3 z0 r3 r0
++  generalize b * c - a * d = k at *
++  generalize (c + d * t) ^ (3⁻¹ : ℂ) = z at *
++  generalize (e + f * t) ^ (3⁻¹ : ℂ) = r at *
++  generalize c + d * t = v at *
++  generalize e + f * t = w at *
++  have u0 := Complex.slitPlane_ne_zero hu
++  generalize a + b * t = u at *
++  subst z3 r3
++  have eq : 1 + ((1 + 2 * (p * z ^ 2 * r⁻¹)) * s⁻¹) ^ 2 = 4 * 3⁻¹ * ((p ^ 2 * z ^ 4 + p * z ^ 2 * r + r ^ 2) * (r ^ 2)⁻¹) := by
++    rw [mul_pow, inv_pow, hs]
++    field_simp
++    ring
++  rw [eq] at hA0 ⊢
++  have n1 : p ^ 2 * z ^ 4 + p * z ^ 2 * r + r ^ 2 ≠ 0 := left_ne_zero_of_mul (right_ne_zero_of_mul hA0)
++  have n2 := Complex.slitPlane_ne_zero hL
++  rw [← cube_root_squared_linear_quotient_value h1 h2 hf p0 b0 d0 k0 u0 r0 z0]
++  generalize p * z ^ 2 * r⁻¹ * (3⁻¹ * (2 * d * r ^ 3 - f * z ^ 3) * (z ^ 3 * r ^ 3)⁻¹) = Y'
++  field_simp
++  ring
++
++/-- `p (c + d x)^(2/3) - (e + f x)^(1/3)` is not constant near any point. -/
++theorem complex_cube_root_squared_difference_varies {c d e f p t : ℂ} (p0 : p ≠ 0) (d0 : d ≠ 0) (f0 : f ≠ 0)
++    (hv : ∀ᶠ v in 𝓝 t, c + d * v ∈ Complex.slitPlane) (hw : ∀ᶠ v in 𝓝 t, e + f * v ∈ Complex.slitPlane) :
++    HasNonzeroDerivativeNear t fun v => p * ((c + d * v) ^ (3⁻¹ : ℂ)) ^ 2 - (e + f * v) ^ (3⁻¹ : ℂ) := by
++  have lin (z m v : ℂ) : HasDerivAt (fun x => z + m * x) m v := by
++    simpa only [mul_one] using ((hasDerivAt_id' v).const_mul m).const_add z
++  have D := (hv.and hw).mono fun v h => hasDerivAt_complex_cube_root_squared_difference (p := p) h.1 h.2
++  refine .of_not_eventually_const (D.mono fun v h => h.differentiableAt) fun hc => ?_
++  have k : 8 * p ^ 3 * d ^ 3 * f ^ 2 ≠ 0 :=
++    mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (pow_ne_zero 3 p0)) (pow_ne_zero 3 d0)) (pow_ne_zero 2 f0)
++  refine (hasNonzeroDerivativeNear_of_quadratic (t := t) (f := fun v => 8 * p ^ 3 * d ^ 3 * (e + f * v) ^ 2 - f ^ 3 * (c + d * v))
++    (a := 8 * p ^ 3 * d ^ 3 * e ^ 2 - f ^ 3 * c) (b := 16 * p ^ 3 * d ^ 3 * e * f - f ^ 3 * d) k fun v => by ring).not_const 0 ?_
++  filter_upwards [eventually_eventually_nhds.2 hc, D, hv, hw] with v h1 h2 h3 h4
++  have e1 := h2.unique ((hasDerivAt_const v _).congr_of_eventuallyEq h1)
++  obtain ⟨z3, z0, -⟩ := complex_third_power_and_derivative (lin c d v) h3
++  obtain ⟨r3, r0, -⟩ := complex_third_power_and_derivative (lin e f v) h4
++  dsimp only at z3 z0 r3 r0
++  generalize (c + d * v) ^ (3⁻¹ : ℂ) = z at *
++  generalize (e + f * v) ^ (3⁻¹ : ℂ) = r at *
++  rw [← z3, ← r3] at e1 ⊢
++  field_simp at e1
++  have e2 : 2 * p * d * r ^ 2 = f * z := by linear_combination e1
++  linear_combination ((2 * p * d * r ^ 2) ^ 2 + 2 * p * d * r ^ 2 * (f * z) + (f * z) ^ 2) * e2
++
++/-- The arctangent test of the squared cube-root quotient is not constant near any point where `2 d (e + f x) ≠ f (c + d x)`. -/
++theorem complex_cube_root_squared_quotient_varies {c d e f p s t : ℂ} (p0 : p ≠ 0) (s0 : s ≠ 0)
++    (hv : ∀ᶠ v in 𝓝 t, c + d * v ∈ Complex.slitPlane) (hw : ∀ᶠ v in 𝓝 t, e + f * v ∈ Complex.slitPlane)
++    (h : ∀ᶠ v in 𝓝 t, 2 * d * (e + f * v) - f * (c + d * v) ≠ 0) :
++    HasNonzeroDerivativeNear t fun v =>
++      1 + ((1 + 2 * (p * ((c + d * v) ^ (3⁻¹ : ℂ)) ^ 2 * ((e + f * v) ^ (3⁻¹ : ℂ))⁻¹)) * s⁻¹) ^ 2 := by
++  have D := (hv.and hw).mono fun v h =>
++    ((hasDerivAt_complex_cube_root_squared_quotient (p := p) h.1 h.2).const_mul 2 |>.const_add 1).mul_const s⁻¹
++  refine .one_add_sq (D.mono fun v h => h.differentiableAt) fun hc => ?_
++  obtain ⟨h1, h2, h3, h4, h5⟩ := ((eventually_eventually_nhds.2 hc).and (D.and (hv.and (hw.and h)))).self_of_nhds
++  have power_ne {u : ℂ} (hu : u ∈ Complex.slitPlane) : u ^ (3⁻¹ : ℂ) ≠ 0 :=
++    Complex.cpow_ne_zero_iff.mpr (.inl (Complex.slitPlane_ne_zero hu))
++  exact mul_ne_zero (mul_ne_zero two_ne_zero (mul_ne_zero (mul_ne_zero (mul_ne_zero p0 (pow_ne_zero 2 (power_ne h3)))
++    (inv_ne_zero (power_ne h4))) (mul_ne_zero (mul_ne_zero (by norm_num) h5) (inv_ne_zero (mul_ne_zero
++      (Complex.slitPlane_ne_zero h3) (Complex.slitPlane_ne_zero h4)))))) (inv_ne_zero s0)
++    (h2.unique ((hasDerivAt_const t _).congr_of_eventuallyEq h1))
++
++end OSR.Toolkit
+diff --git a/data/layout-v2.tsv b/data/layout-v2.tsv
+index bca589ec..72249956 100644
+--- a/data/layout-v2.tsv
++++ b/data/layout-v2.tsv
+@@ -221,6 +221,7 @@ integration.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReduction	1.1
+ integration.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules001To025	OSR.Rubi.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate	OSR.Rubi.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03Rule020LinearSquaredTimesTwoLinearPowersReductionNondegenerate_not_holds_complex
+ integration.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules001To025	OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm	OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_holds_real OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_holds_complex OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_real OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_complex
+ integration.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAbsoluteValueForm	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsCubeRootQuotients	OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAbsoluteValueForm	OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAbsoluteValueForm_holds_real
++integration.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules001To025	OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate	OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex
+ integration.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsSubstitutions	OSR.Rubi.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution	OSR.Rubi.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution_holds_real OSR.Rubi.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution_holds_complex OSR.Rubi.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution_not_holds_real OSR.Rubi.rubi01_01_01_03Rule022OneOverProductOfTwoSqrtsOfLinearAndLinearSubstitution_not_holds_complex
+ integration.rubi01_01_01_03Rule024ThreeLinearPowersReduction	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules001To025	OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReduction	OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReduction_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReduction_holds_real OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReduction_holds_complex OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReduction_not_holds_real OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReduction_not_holds_complex
+ integration.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules001To025	OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate	OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03Rule024ThreeLinearPowersReductionNondegenerate_not_holds_complex
+@@ -256,6 +257,7 @@ integration.rubi01_01_01_03Rule053OneOverThreeSqrtsOfLinearRewriting	1.1.1.3	OSR
+ integration.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedLocallyConstantFactor	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsLocallyConstantFactorRules053To059WithPowersOfLinearByRewriting	OSR.Rubi.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting	OSR.Rubi.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting_holds_real OSR.Rubi.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting_holds_complex OSR.Rubi.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting_not_holds_real OSR.Rubi.rubi01_01_01_03Rule054OneOverThreeSqrtsOfLinearRewriting_not_holds_complex
+ integration.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules056To069AndVersion4_16Rule053	OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm	OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_holds_real OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_holds_complex OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_real OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_complex
+ integration.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAbsoluteValueForm	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsCubeRootQuotients	OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAbsoluteValueForm	OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAbsoluteValueForm_holds_real
++integration.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules056To069AndVersion4_16Rule053	OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate	OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex
+ integration.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules056To069AndVersion4_16Rule053	OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction	OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction_holds_real OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction_holds_complex OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction_not_holds_real OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReduction_not_holds_complex
+ integration.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules025To056AndVersion4_16Rules012To049OfLinearPower	OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate	OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03Rule056LinearPowerOverTwoCubeRootsOfLinearReductionNondegenerate_not_holds_complex
+ integration.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRule058AndVersion4_16Rule050OfXPowerAndTwoLinearPowersByRewriting	OSR.Rubi.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting	OSR.Rubi.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting_holds_real OSR.Rubi.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting_holds_complex OSR.Rubi.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting_not_holds_real OSR.Rubi.rubi01_01_01_03Rule058TwoLinearPowersTimesXPowerRewriting_not_holds_complex
+@@ -274,6 +276,7 @@ integration.rubi01_01_01_03Rule067ThreeLinearPowersReduction	1.1.1.3	OSR.Rubi.Ch
+ integration.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules056To069AndVersion4_16Rule053	OSR.Rubi.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate	OSR.Rubi.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03Rule067ThreeLinearPowersReductionNondegenerate_not_holds_complex
+ integration.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules056To069AndVersion4_16Rule053	OSR.Rubi.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution	OSR.Rubi.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution_holds_real OSR.Rubi.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution_holds_complex OSR.Rubi.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution_not_holds_real OSR.Rubi.rubi01_01_01_03Rule068ThreeLinearPowersSubstitution_not_holds_complex
+ integration.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules056To069AndVersion4_16Rule053	OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution	OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution_holds_real OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution_holds_complex OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution_not_holds_real OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution_not_holds_complex
++integration.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules056To069AndVersion4_16Rule053	OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate	OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate_not_holds_complex
+ integration.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsReductions	OSR.Rubi.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting	OSR.Rubi.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting_holds_real OSR.Rubi.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting_holds_complex OSR.Rubi.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting_not_holds_real OSR.Rubi.rubi01_01_01_03Rule070TwoLinearPowersTimesXPowerRewriting_not_holds_complex
+ integration.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRule081AndVersion4_16Rules001To004WithPowersOfLinear	OSR.Rubi.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution	OSR.Rubi.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution_holds_real OSR.Rubi.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution_holds_complex OSR.Rubi.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution_not_holds_real OSR.Rubi.rubi01_01_01_03Rule081ThreeLinearPowersSubstitution_not_holds_complex
+ integration.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsComplexProductRewritings	OSR.Rubi.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting	OSR.Rubi.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting_holds_real OSR.Rubi.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting_holds_complex OSR.Rubi.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting_not_holds_real OSR.Rubi.rubi01_01_01_03Version4_16Rule001ThreeLinearPowersRewriting_not_holds_complex
+@@ -365,8 +368,10 @@ integration.rubi01_01_01_03Version4_16Rule060TwoLinearPowersTimesXPowerRewriting
+ integration.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsVersion4_16Rules049To069	OSR.Rubi.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution	OSR.Rubi.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution_holds_real OSR.Rubi.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution_holds_complex OSR.Rubi.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution_not_holds_real OSR.Rubi.rubi01_01_01_03Version4_16Rule069ThreeLinearPowersSubstitution_not_holds_complex
+ integration.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsVersion4_16Rules049To069	OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm	OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_holds_real OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_holds_complex OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_real OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm_not_holds_complex
+ integration.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAbsoluteValueForm	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsCubeRootQuotients	OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAbsoluteValueForm	OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAbsoluteValueForm_holds_real
++integration.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsVersion4_16Rules049To069	OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate	OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex
+ integration.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsVersion4_16Rules049To069	OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm	OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_holds_real OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_holds_complex OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_real OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm_not_holds_complex
+ integration.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAbsoluteValueForm	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsCubeRootQuotients	OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAbsoluteValueForm	OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAbsoluteValueForm_holds_real
++integration.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules001To081AndUnreleasedRules070To072AndVersion4_16Rules001To069	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsVersion4_16Rules049To069	OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate	OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex
+ integration.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules007To080AndUnreleasedRules071To073AndVersion4_16Rules007To068	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules007To072AndUnreleasedRule073AndVersion4_16Rules007To010OfTwoLinearPowers	OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction	OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction_holds_real OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction_holds_complex OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction_not_holds_real OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReduction_not_holds_complex
+ integration.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules007To080AndUnreleasedRules071To073AndVersion4_16Rules007To068	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules007To072AndUnreleasedRule073AndVersion4_16Rules007To010OfTwoLinearPowers	OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate	OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate_holds_real OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate_holds_complex OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate_not_holds_real OSR.Rubi.rubi01_01_01_03Rule007LinearTimesTwoLinearPowersReductionNondegenerate_not_holds_complex
+ integration.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion	1.1.1.3	OSR.Rubi.Chapter01.Section01_01_01_03.StatedRules007To080AndUnreleasedRules071To073AndVersion4_16Rules007To068	OSR.Rubi.Chapter01.Section01_01_01_03.ProofsRules007To072AndUnreleasedRule073AndVersion4_16Rules007To010OfTwoLinearPowers	OSR.Rubi.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion	OSR.Rubi.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion_holds_real OSR.Rubi.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion_holds_complex OSR.Rubi.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion_not_holds_real OSR.Rubi.rubi01_01_01_03Rule011TwoLinearPowersTimesXPowerExpansion_not_holds_complex
+diff --git a/data/rule-notes.tsv b/data/rule-notes.tsv
+index 95cfd678..af4d2057 100644
+--- a/data/rule-notes.tsv
++++ b/data/rule-notes.tsv
+@@ -18570,6 +18570,11 @@ integration.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwo
+ integration.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAbsoluteValueForm	=5863
+ integration.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAbsoluteValueForm	=5864
+ integration.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAbsoluteValueForm	=5864
++integration.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate	strengthened: the conditions b*c ≠ a*d and ((d*e - c*f)/(b*e - a*f))^(1/3) ≠ 0, which also asks that this cube root is defined, are appended. Over the complex numbers the nonpositive real rays of e + f*x, of the argument of the second logarithm, and of 1 plus the square of the arctangent argument are left out: there a logarithm has no derivative or the arctangent has no value. The result is the printed one. Instance: a = 2, b = c = d = f = 1, e = 3, x = 0. This excludes the counterexample to integration.rubi01_01_01_03Rule021OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm, which stays refuted.
++integration.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedFormAwayFromBranchCutsNondegenerate	strengthened: the conditions b*c ≠ a*d and ((d*e - c*f)/(b*e - a*f))^(1/3) ≠ 0, which also asks that this cube root is defined, are appended. Over the complex numbers the nonpositive real rays of e + f*x, of the argument of the second logarithm, and of 1 plus the square of the arctangent argument are left out: there a logarithm has no derivative or the arctangent has no value. The result is the printed one. Instance: a = 2, b = c = d = f = 1, e = 3, x = 0. This excludes the counterexample to integration.rubi01_01_01_03UnreleasedRule070OneOverProductOfCubeRootOfLinearAndLinearToTwoThirdsAndLinearClosedForm, which stays refuted.
++integration.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate	strengthened: the condition (b*(b*e - a*f)/(b*c - a*d)^2)^(1/3) ≠ 0, which also asks that this cube root is defined, is appended. Over the complex numbers the nonpositive real rays of a + b*x, of the argument of the second logarithm, and of 1 plus the square of the arctangent argument are left out: there a logarithm has no derivative or the arctangent has no value. The result is the printed one. Instance: a = 0, b = d = e = f = 1, c = 2, x = 1. This excludes the counterexample to integration.rubi01_01_01_03Rule055OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm, which stays refuted.
++integration.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedFormAwayFromBranchCutsNondegenerate	strengthened: the condition (b*(b*e - a*f)/(b*c - a*d)^2)^(1/3) ≠ 0, which also asks that this cube root is defined, is appended. Over the complex numbers the nonpositive real rays of a + b*x, of the argument of the second logarithm, and of 1 plus the square of the arctangent argument are left out: there a logarithm has no derivative or the arctangent has no value. The result is the printed one. Instance: a = 0, b = d = e = f = 1, c = 2, x = 1. This excludes the counterexample to integration.rubi01_01_01_03UnreleasedRule072OneOverProductOfLinearAndTwoCubeRootsOfLinearClosedForm, which stays refuted.
++integration.rubi01_01_01_03Rule069ThreeLinearPowersSubstitutionAwayFromBranchCutsNondegenerate	strengthened: over the complex numbers the nonpositive real ray of c*e + (d*e + c*f)*x + d*f*x^2, the product of c + d*x and e + f*x, is left out. On it the powers of both factors can be defined while the power of the product and the residual integrand are not. Off it the quotient of these powers is locally constant. The result is the printed one. Instance: a = b = c = d = e = f = 1, m = n = p = 1/2, x = 0. This excludes the counterexample to integration.rubi01_01_01_03Rule069ThreeLinearPowersSubstitution, which stays refuted.
+ integration.rubi01_01_02_03Rule025OneOverProductOfCubeRootOfQuadraticBinomialAndQuadraticBinomialClosedFormAbsoluteValueForm	Normalize with X=sqrt(b/a)*x and replace arctanh(N/D) by (1/2)*ln(abs((D+N)/(D-N))). This uses the original parameter conditions and needs no new excluded point, including at x=0 (instance a=b=d=1, c=-3).
+ integration.rubi01_01_02_03Rule026OneOverProductOfCubeRootOfQuadraticBinomialAndQuadraticBinomialClosedFormAbsoluteValueForm	Combine the two inverse tangents using the half-angle formula and replace the inverse hyperbolic tangents by homogeneous logarithms. Require a>0 for the real power in the coefficient. No new points are excluded for parameters satisfying the conditions. Instance: a=d=1, b=-1, c=3, x=0.
+ integration.rubi01_01_02_03Rule027OneOverProductOfCubeRootOfQuadraticBinomialAndQuadraticBinomialClosedFormAbsoluteValueForm	Cancel the removable factors of x in the two quotient arguments and use the homogeneous logarithm of an absolute value. No parameter conditions are added. No new points are excluded for parameters satisfying the conditions. Instance: a=b=d=1, c=9, x=0.

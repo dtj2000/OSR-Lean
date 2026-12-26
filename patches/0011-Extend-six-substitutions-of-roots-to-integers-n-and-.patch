@@ -1,0 +1,1444 @@
+From fa31afa1ff9c882f18b0680ee6671f889bc775ca Mon Sep 17 00:00:00 2001
+From: dtj2000 <15114959+dtj2000@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 08:22:00 -0600
+Subject: [PATCH 11/22] Extend six substitutions of roots to integers n and
+ even q
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+RUBI's rules 1.1.3.1 #55 (4.16 #51) and 1.1.3.2 #111 substitute
+y = ((c x^q)^n/c^n)^(1/(n q)) for an n that is not an integer. New variants
+hold for every other n ≠ 0: over ℝ with no point left out unless n q is odd,
+over ℝ on x > 0, and over ℂ off the cuts. For 1.1.3.1 #54, unreleased #65 and
+1.1.3.2 #110, y = x^(1/k), a new variant holds over ℝ on x > 0 for every q,
+even ones included. The original statements are unchanged.
+---
+ ...oofsMonomialPowerRootForEveryExponent.lean | 520 ++++++++++++++++++
+ ...oofsMonomialPowerRootForEveryExponent.lean | 307 +++++++++++
+ OSR/Toolkit/RootsOfMonomialPowers.lean        | 499 +++++++++++++++++
+ data/layout-v2.tsv                            |  12 +
+ data/rule-notes.tsv                           |  12 +
+ 5 files changed, 1350 insertions(+)
+ create mode 100644 OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialPowerRootForEveryExponent.lean
+ create mode 100644 OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialPowerRootForEveryExponent.lean
+ create mode 100644 OSR/Toolkit/RootsOfMonomialPowers.lean
+
+diff --git a/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialPowerRootForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialPowerRootForEveryExponent.lean
+new file mode 100644
+index 00000000..9a4dba24
+--- /dev/null
++++ b/OSR/Rubi/Chapter01/Section01_01_03_01/ProofsMonomialPowerRootForEveryExponent.lean
+@@ -0,0 +1,520 @@
++module
++
++public import OSR.Rubi.Chapter01.Section01_01_03_01.StatedRules014To055AndUnreleasedRule065AndVersion4_16Rules050To051
++public import OSR.Toolkit.RootsOfMonomialPowers
++import OSR.Toolkit.BranchCutListedExpressions
++import OSR.Toolkit.EulerShiftCovers
++import OSR.Toolkit.InverseTangentSubstitution
++import OSR.Toolkit.SubstitutionDomain
++
++/-!
++# `(a + b (c x^q)^n)^p` for every exponent `n`
++
++RUBI's rules #55 and 4.16 #51 substitute `y = ((c x^q)^n/c^n)^(1/(n q))` for an `n` that is not an integer:
++`∫ (a + b (c x^q)^n)^p dx = (x/y) ∫ (a + b c^n y^(n q))^p dy`. The variants:
++
++* `WithoutSignChange`: over ℝ with no point left out, for every `n ≠ 0`, unless `n` and `q` are integers and `n q` is odd (and not 1 or -1);
++* `PositiveVariable`: over ℝ on `x > 0`, for every `n ≠ 0`;
++* `AwayFromBranchCuts`: over ℂ, off the cut of `(c x^q)^n/c^n`, integers `n` included.
++
++RUBI's rules #54 and unreleased #65 substitute `y = x^(1/k)` for a fraction `n` with the denominator `k`. `PositiveVariable` is the rule over ℝ on `x > 0`, for every `q`.
++
++Each variant is refuted over the other field.
++-/
++
++@[expose] public section
++noncomputable section
++
++namespace OSR.Rubi
++
++open OSR OSR.Calculus OSR.FractionalPower OSR.Toolkit Filter Topology
++
++/-- Over ℝ, no point left out: every `n ≠ 0`, unless `n` and `q` are integers and `n q` is odd (and not 1 or -1). -/
++def rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange : CalculusRule := { rubi01_01_03_01Rule055BinomialPowerSubstitution with
++  id := rubi01_01_03_01Rule055BinomialPowerSubstitution.id ++ "WithoutSignChange"
++  conditions := [.ne (.var "n") (.int 0),
++    .ne (.var "q") (.int 0),
++    .defined (.pow (.var "c") (.var "n")),
++    .or (.or (.nint (.var "n")) (.nint (.var "q"))) (.or (.int (.app2 .mul (.app2 .mul (.var "n") (.var "q")) (.pow (.int 2) (.int (-1))))) (.int (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1)))))]
++  description := "RUBI 1.1.3.1 #55: every n where the base of y has no sign change" }
++
++/-- The heads `rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange` uses, with their registered meanings. -/
++def rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange.heads : List HeadSemantics := []
++
++/-- Over ℝ on `x > 0`: every `n ≠ 0` and `q ≠ 0` for which `c^n` has a value. -/
++def rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable : CalculusRule := { rubi01_01_03_01Rule055BinomialPowerSubstitution with
++  id := rubi01_01_03_01Rule055BinomialPowerSubstitution.id ++ "PositiveVariable"
++  conditions := [.ne (.var "n") (.int 0),
++    .ne (.var "q") (.int 0),
++    .defined (.pow (.var "c") (.var "n")),
++    .or (.int (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.app2 .mul (.var "b") (.pow (.var "c") (.var "n"))) (.int 0)))]
++  offCutReal := [.var "x"]
++  description := "RUBI 1.1.3.1 #55: every n for x > 0" }
++
++/-- The heads `rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable` uses, with their registered meanings. -/
++def rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable.heads : List HeadSemantics := []
++
++/-- Over ℂ, off the cut of the base of `y`: `n q` is an integer, or `1/(n q)` is a real number from -1 to 1. -/
++def rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts : CalculusRule := { rubi01_01_03_01Rule055BinomialPowerSubstitution with
++  id := rubi01_01_03_01Rule055BinomialPowerSubstitution.id ++ "AwayFromBranchCuts"
++  conditions := [.ne (.var "n") (.int 0),
++    .ne (.var "q") (.int 0),
++    .defined (.pow (.var "c") (.var "n")),
++    .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.int 1) (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1)))),
++    .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))) (.int (-1)))]
++  offCutComplex := [(.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1))))]
++  description := "RUBI 1.1.3.1 #55: every n off the cuts" }
++
++/-- The heads `rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts` uses, with their registered meanings. -/
++def rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts.heads : List HeadSemantics := []
++
++theorem rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_holds_real : rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange.HoldsForAllExponentsWithHeads rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange.heads .real := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange.heads], fun E _ => ?_⟩
++  have L := InterpretationLaws.realWithHeads E
++  refine L.scaled_binomial_power_substitution (cs := rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange.conditions) (fun _ => True) (fun ρ h => ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h, trivial⟩) (fun ρ => (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1) fun env hc => ?_
++  simp only [rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange] at hc
++  read_rule at hc
++  have nq0 := mul_ne_zero hc.1 hc.2.1
++  refine ⟨nq0, fun v _ h1 h2 => ?_⟩
++  have hM := monomialPowerHasRootAt_real_of_conditions nq0 h1 h2 hc.2.2.1 (hc.2.2.2.imp_right (·.imp_right And.right))
++  exact hM
++
++theorem rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_holds_real : rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable.heads .real := by
++  refine holdsForAllExponentsWithHeads_substitution_covers ⟨rfl, rfl, rfl, rfl⟩ (by simp [AllHeadsHaveMeaning, rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable.heads]) (fun E env hc ht => ?_) fun E => ?_
++  · have L := InterpretationLaws.realWithHeads E
++    have hc := L.allConditionsHold_of_conditions hc
++    obtain ⟨t, ht⟩ := ht
++    have ht := (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 ht.self_of_nhds
++    simp only [rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01Rule055BinomialPowerSubstitution] at hc ht ⊢
++    read_rule at hc ht
++    obtain ⟨s, -, h⟩ := exists_pos_of_binomial_of_monomial_power hc.2.2.1 hc.2.1 (hc.2.2.2.imp_right (·.imp_right And.right)) ht.1.2 ht.2
++    refine ⟨s, h.mono fun v ⟨h1, h2, h3⟩ => (definedWithPowers_undefinedOnBranchCutsOf_real _ _).2 ⟨?_, fun e he => ?_⟩⟩
++    · refine (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.2 ?_
++      read_rule
++      exact ⟨⟨.inl h1, h2⟩, h3⟩
++    · obtain rfl := List.mem_singleton.1 he
++      simpa [DefinedWithPowers, evalWithPowers] using h1
++  · have L := InterpretationLaws.realWithHeads E
++    refine L.scaled_binomial_power_substitution (cs := rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable.conditions) (F' := undefinedOnBranchCutsOf rubi01_01_03_01Rule055BinomialPowerSubstitution.body [.var "x"])
++      (fun ρ => 0 < ρ "x") (fun ρ h => ?_) (fun ρ => ?_) fun env hc => ?_
++    · have h1 := (definedWithPowers_undefinedOnBranchCutsOf_real _ _).1 h
++      exact ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h1.1, (h1.2 _ (List.mem_singleton_self _)).2⟩
++    · rw [evalWithPowers_undefinedOnBranchCutsOf]; exact (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1
++    · simp only [rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable] at hc
++      read_rule at hc
++      have nq0 := mul_ne_zero hc.1 hc.2.1
++      refine ⟨nq0, fun v hw h1 h2 => ?_⟩
++      have hv : 0 < v := by simpa using hw
++      have hM := monomialPowerHasRootAt_real hc.2.2.1 nq0 (monomial_power_ratio_pos_of_pos hv hc.2.2.1)
++      exact hM
++
++theorem rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_holds_complex : rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts.HoldsForAllExponentsWithHeads rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts.heads .complex := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts.heads], fun E _ => ⟨?_, ?_⟩⟩
++  · have L := InterpretationLaws.complexWithHeads E
++    refine branchCutsAreThin_of_defined_near_and_varying fun env hc t hF e he => ?_
++    obtain rfl := List.mem_singleton.1 he
++    have hc := L.allConditionsHold_of_conditions hc
++    simp only [rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts] at hc
++    read_rule at hc
++    have hF := hF.mono fun v h => (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h
++    simp only [fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).1, fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).2]
++    simp only [rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts, rubi01_01_03_01Rule055BinomialPowerSubstitution] at hF ⊢
++    read_rule at hF ⊢
++    have c0 : env "c" ≠ 0 := L.pow.ne_zero _ _ hc.2.2.1
++    have K0 := L.alg.ne_zero _ _ hc.2.2.1
++    refine ⟨(hF.filter_mono nhdsWithin_le_nhds).mono fun v h => ⟨h.1, hc.2.2.1, K0⟩, ?_⟩
++    exact (HasNonzeroDerivativeNear.const_mul (((HasNonzeroDerivativeNear.var t).pow hc.2.1 (hF.mono fun v h => h.1.1)).const_mul c0 |>.pow hc.1 (hF.mono fun v h => h.1.2))
++      (inv_ne_zero K0)).congr fun v => mul_comm _ _
++  · have L := InterpretationLaws.complexWithHeads E
++    refine L.scaled_binomial_power_substitution (cs := rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts.conditions)
++      (F' := undefinedOnBranchCutsOf rubi01_01_03_01Rule055BinomialPowerSubstitution.body rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts.offCutComplex)
++      (fun ρ => (ρ "c" * ρ "x" ^ ρ "q") ^ ρ "n" * (ρ "c" ^ ρ "n")⁻¹ ∈ Complex.slitPlane) (fun ρ h => ?_) (fun ρ => ?_) fun env hc => ?_
++    · have h1 := (definedWithPowers_undefinedOnBranchCutsOf_complex _ _).1 h
++      have h2 := (h1.2 (.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1)))) (by simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts])).2
++      simp only [fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).1] at h2
++      read_rule at h2
++      exact ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h1.1, h2⟩
++    · rw [evalWithPowers_undefinedOnBranchCutsOf]; exact (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1
++    · simp only [rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts] at hc
++      read_rule at hc
++      have nq0 := mul_ne_zero hc.1 hc.2.1
++      refine ⟨nq0, fun v hw h1 h2 => ?_⟩
++      simp only [Function.update_self, ne_eq, String.reduceEq, not_false_eq_true, Function.update_of_ne] at hw
++      exact monomialPowerHasRootAt_complex hc.2.2.1 nq0 hw (int_or_inverse_real_of_conditions hc.2.2.2.1 hc.2.2.2.2)
++
++/-- `n = p = b = c = 1`, with `q` as given; the others are `0`. -/
++def rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample {𝕜 : Type} [RCLike 𝕜] (q : 𝕜) : String → 𝕜 := fun s => if s = "q" then q else if s = "c" ∨ s = "n" ∨ s = "p" ∨ s = "b" then 1 else 0
++
++/-- Where `y = (x^q)^(1/q)` has no value for an integer `q`, the rule is wrong. -/
++theorem rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample_not_substitution {𝕜 : Type} [RCLike 𝕜] {I : FieldInterpretation 𝕜} {P : PowerExtension I} (L : InterpretationLaws I P)
++    (hint : ∀ (u : 𝕜) (k : ℤ), u ≠ 0 → P.powDefined u k) {t : 𝕜} {j : ℤ} (t0 : t ≠ 0) (hy : ¬P.powDefined (t ^ j) ((j : 𝕜)⁻¹))
++    {cs : List Condition} {G H : Expr} (hc : ∀ k ∈ cs, ConditionHoldsWithPowers I P (rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample (j : 𝕜)) k) :
++    ¬SubstitutionHoldsForAllExponents I P "x" cs rubi01_01_03_01Rule055BinomialPowerSubstitution.body G [("I1", H)] [("I1", rootOfMonomialPower)] := by
++  have sq : rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample (j : 𝕜) "q" = j := by simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample]
++  have sc : rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample (j : 𝕜) "c" = 1 := by simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample]
++  have sn : rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample (j : 𝕜) "n" = 1 := by simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample]
++  have sp : rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample (j : 𝕜) "p" = 1 := by simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample]
++  have sb : rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample (j : 𝕜) "b" = 1 := by simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample]
++  have sa : rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample (j : 𝕜) "a" = 0 := by simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample]
++  refine not_substitutionHoldsForAllExponents_of_variable_undefined (rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample (j : 𝕜)) t hc ?_ ?_
++  · filter_upwards [isOpen_ne.mem_nhds t0] with v hv
++    refine (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.2 ?_
++    simp only [rubi01_01_03_01Rule055BinomialPowerSubstitution]
++    read_rule
++    simp only [sq, sc, sn, sp, sb, sa]
++    have h1 : P.powDefined v (j : 𝕜) := hint v j hv
++    have h2 : P.powDefined (1 * P.pow v (j : 𝕜)) 1 := by simpa using hint _ 1 (mul_ne_zero one_ne_zero (L.alg.ne_zero _ _ h1))
++    have h3 : P.powDefined (0 + 1 * P.pow (1 * P.pow v (j : 𝕜)) 1) 1 := by simpa using hint _ 1 (L.alg.ne_zero _ _ h2)
++    exact ⟨⟨h1, h2⟩, h3⟩
++  · rw [(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2]
++    simp only [rootOfMonomialPower]
++    read_rule
++    simp only [sq, sc, sn]
++    have e1 : ∀ u : 𝕜, P.pow u 1 = u := L.pow.pow_one
++    rw [e1, e1, L.pow.pow_int, inv_one, mul_one, one_mul, one_mul]
++    exact fun h => h.2.2.elim (fun h => absurd h.1 (by decide)) hy
++
++/-- Over ℂ at `q = 2`, `x = i`: the integrand is `-1`, and `y = (x^2)^(1/2)` has no value. -/
++theorem rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_not_holds_complex : ¬rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange.HoldsForAllExponentsWithHeads rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange.heads .complex := fun h => by
++  refine rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample_not_substitution (InterpretationLaws.complexWithHeads _) (fun u k hu => .inr ⟨hu, k, rfl⟩) (j := 2) Complex.I_ne_zero
++    (not_powDefined_sqrt_zpow_I _) (fun k hk => ?_) (substitutionHolds_of_nil_complex ⟨rfl, rfl, rfl⟩ h)
++  simp only [rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange, List.mem_cons, List.not_mem_nil, or_false] at hk
++  rcases hk with rfl | rfl | rfl | rfl <;> simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, FieldInterpretation.toInt?_eq]
++  · exact .inl (by simp)
++  · exact .inl (complexWithHeads_two_mul_inv_int _)
++
++/-- Over ℂ at `q = 2`, `x = i`: the integrand is `-1`, and `y = (x^2)^(1/2)` has no value. -/
++theorem rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_not_holds_complex : ¬rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable.heads .complex := fun h => by
++  refine rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample_not_substitution (InterpretationLaws.complexWithHeads _) (fun u k hu => .inr ⟨hu, k, rfl⟩) (j := 2) Complex.I_ne_zero
++    (not_powDefined_sqrt_zpow_I _) (fun k hk => ?_) (substitutionHolds_of_nil_complex ⟨rfl, rfl, rfl⟩ h)
++  simp only [rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable, List.mem_cons, List.not_mem_nil, or_false] at hk
++  rcases hk with rfl | rfl | rfl | rfl <;> simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++  exact .inl (by simp)
++
++/-- Over ℝ at `q = 3`, `x = -1`: the integrand is `-1`, and `y = (x^3)^(1/3)` has no value. -/
++theorem rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_real : ¬rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts.HoldsForAllExponentsWithHeads rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts.heads .real := fun h => by
++  refine rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample_not_substitution (InterpretationLaws.realWithHeads _) (fun u k hu => .inr ⟨hu, k, rfl⟩) (j := 3) (t := -1) (by norm_num)
++    (not_powDefined_cbrt_neg_one _) (fun k hk => ?_) (substitutionHolds_of_nil_real ⟨rfl, rfl, rfl⟩ h)
++  simp only [rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts, List.mem_cons, List.not_mem_nil, or_false] at hk
++  rcases hk with rfl | rfl | rfl | rfl | rfl <;> simp [rubi01_01_03_01Rule055BinomialPowerSubstitutionPowerSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++  exact .inl one_pos
++
++/-- Over ℝ, no point left out: every `n ≠ 0`, unless `n` and `q` are integers and `n q` is odd (and not 1 or -1). -/
++def rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange : CalculusRule := { rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution with
++  id := rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution.id ++ "WithoutSignChange"
++  conditions := [.ne (.var "n") (.int 0),
++    .ne (.var "q") (.int 0),
++    .defined (.pow (.var "c") (.var "n")),
++    .or (.or (.nint (.var "n")) (.nint (.var "q"))) (.or (.int (.app2 .mul (.app2 .mul (.var "n") (.var "q")) (.pow (.int 2) (.int (-1))))) (.int (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1)))))]
++  description := "RUBI 4.16 1.1.3.1 #51: every n where the base of y has no sign change" }
++
++/-- The heads `rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange` uses, with their registered meanings. -/
++def rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange.heads : List HeadSemantics := []
++
++/-- Over ℝ on `x > 0`: every `n ≠ 0` and `q ≠ 0` for which `c^n` has a value. -/
++def rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable : CalculusRule := { rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution with
++  id := rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution.id ++ "PositiveVariable"
++  conditions := [.ne (.var "n") (.int 0),
++    .ne (.var "q") (.int 0),
++    .defined (.pow (.var "c") (.var "n")),
++    .or (.int (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.app2 .mul (.var "b") (.pow (.var "c") (.var "n"))) (.int 0)))]
++  offCutReal := [.var "x"]
++  description := "RUBI 4.16 1.1.3.1 #51: every n for x > 0" }
++
++/-- The heads `rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable` uses, with their registered meanings. -/
++def rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable.heads : List HeadSemantics := []
++
++/-- Over ℂ, off the cut of the base of `y`: `n q` is an integer, or `1/(n q)` is a real number from -1 to 1. -/
++def rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts : CalculusRule := { rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution with
++  id := rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution.id ++ "AwayFromBranchCuts"
++  conditions := [.ne (.var "n") (.int 0),
++    .ne (.var "q") (.int 0),
++    .defined (.pow (.var "c") (.var "n")),
++    .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.int 1) (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1)))),
++    .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))) (.int (-1)))]
++  offCutComplex := [(.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1))))]
++  description := "RUBI 4.16 1.1.3.1 #51: every n off the cuts" }
++
++/-- The heads `rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts` uses, with their registered meanings. -/
++def rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts.heads : List HeadSemantics := []
++
++theorem rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_holds_real : rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange.HoldsForAllExponentsWithHeads rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange.heads .real := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange.heads], fun E _ => ?_⟩
++  have L := InterpretationLaws.realWithHeads E
++  refine L.scaled_binomial_power_substitution (cs := rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange.conditions) (fun _ => True) (fun ρ h => ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h, trivial⟩) (fun ρ => (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1) fun env hc => ?_
++  simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange] at hc
++  read_rule at hc
++  have nq0 := mul_ne_zero hc.1 hc.2.1
++  refine ⟨nq0, fun v _ h1 h2 => ?_⟩
++  have hM := monomialPowerHasRootAt_real_of_conditions nq0 h1 h2 hc.2.2.1 (hc.2.2.2.imp_right (·.imp_right And.right))
++  exact hM
++
++theorem rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_holds_real : rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable.heads .real := by
++  refine holdsForAllExponentsWithHeads_substitution_covers ⟨rfl, rfl, rfl, rfl⟩ (by simp [AllHeadsHaveMeaning, rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable.heads]) (fun E env hc ht => ?_) fun E => ?_
++  · have L := InterpretationLaws.realWithHeads E
++    have hc := L.allConditionsHold_of_conditions hc
++    obtain ⟨t, ht⟩ := ht
++    have ht := (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 ht.self_of_nhds
++    simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution] at hc ht ⊢
++    read_rule at hc ht
++    obtain ⟨s, -, h⟩ := exists_pos_of_binomial_of_monomial_power hc.2.2.1 hc.2.1 (hc.2.2.2.imp_right (·.imp_right And.right)) ht.1.2 ht.2
++    refine ⟨s, h.mono fun v ⟨h1, h2, h3⟩ => (definedWithPowers_undefinedOnBranchCutsOf_real _ _).2 ⟨?_, fun e he => ?_⟩⟩
++    · refine (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.2 ?_
++      read_rule
++      exact ⟨⟨.inl h1, h2⟩, h3⟩
++    · obtain rfl := List.mem_singleton.1 he
++      simpa [DefinedWithPowers, evalWithPowers] using h1
++  · have L := InterpretationLaws.realWithHeads E
++    refine L.scaled_binomial_power_substitution (cs := rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable.conditions) (F' := undefinedOnBranchCutsOf rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution.body [.var "x"])
++      (fun ρ => 0 < ρ "x") (fun ρ h => ?_) (fun ρ => ?_) fun env hc => ?_
++    · have h1 := (definedWithPowers_undefinedOnBranchCutsOf_real _ _).1 h
++      exact ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h1.1, (h1.2 _ (List.mem_singleton_self _)).2⟩
++    · rw [evalWithPowers_undefinedOnBranchCutsOf]; exact (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1
++    · simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable] at hc
++      read_rule at hc
++      have nq0 := mul_ne_zero hc.1 hc.2.1
++      refine ⟨nq0, fun v hw h1 h2 => ?_⟩
++      have hv : 0 < v := by simpa using hw
++      have hM := monomialPowerHasRootAt_real hc.2.2.1 nq0 (monomial_power_ratio_pos_of_pos hv hc.2.2.1)
++      exact hM
++
++theorem rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_holds_complex : rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts.HoldsForAllExponentsWithHeads rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts.heads .complex := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts.heads], fun E _ => ⟨?_, ?_⟩⟩
++  · have L := InterpretationLaws.complexWithHeads E
++    refine branchCutsAreThin_of_defined_near_and_varying fun env hc t hF e he => ?_
++    obtain rfl := List.mem_singleton.1 he
++    have hc := L.allConditionsHold_of_conditions hc
++    simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts] at hc
++    read_rule at hc
++    have hF := hF.mono fun v h => (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h
++    simp only [fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).1, fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).2]
++    simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts, rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution] at hF ⊢
++    read_rule at hF ⊢
++    have c0 : env "c" ≠ 0 := L.pow.ne_zero _ _ hc.2.2.1
++    have K0 := L.alg.ne_zero _ _ hc.2.2.1
++    refine ⟨(hF.filter_mono nhdsWithin_le_nhds).mono fun v h => ⟨h.1, hc.2.2.1, K0⟩, ?_⟩
++    exact (HasNonzeroDerivativeNear.const_mul (((HasNonzeroDerivativeNear.var t).pow hc.2.1 (hF.mono fun v h => h.1.1)).const_mul c0 |>.pow hc.1 (hF.mono fun v h => h.1.2))
++      (inv_ne_zero K0)).congr fun v => mul_comm _ _
++  · have L := InterpretationLaws.complexWithHeads E
++    refine L.scaled_binomial_power_substitution (cs := rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts.conditions)
++      (F' := undefinedOnBranchCutsOf rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution.body rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts.offCutComplex)
++      (fun ρ => (ρ "c" * ρ "x" ^ ρ "q") ^ ρ "n" * (ρ "c" ^ ρ "n")⁻¹ ∈ Complex.slitPlane) (fun ρ h => ?_) (fun ρ => ?_) fun env hc => ?_
++    · have h1 := (definedWithPowers_undefinedOnBranchCutsOf_complex _ _).1 h
++      have h2 := (h1.2 (.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1)))) (by simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts])).2
++      simp only [fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).1] at h2
++      read_rule at h2
++      exact ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h1.1, h2⟩
++    · rw [evalWithPowers_undefinedOnBranchCutsOf]; exact (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1
++    · simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts] at hc
++      read_rule at hc
++      have nq0 := mul_ne_zero hc.1 hc.2.1
++      refine ⟨nq0, fun v hw h1 h2 => ?_⟩
++      simp only [Function.update_self, ne_eq, String.reduceEq, not_false_eq_true, Function.update_of_ne] at hw
++      exact monomialPowerHasRootAt_complex hc.2.2.1 nq0 hw (int_or_inverse_real_of_conditions hc.2.2.2.1 hc.2.2.2.2)
++
++/-- `n = p = b = c = 1`, with `q` as given; the others are `0`. -/
++def rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample {𝕜 : Type} [RCLike 𝕜] (q : 𝕜) : String → 𝕜 := fun s => if s = "q" then q else if s = "c" ∨ s = "n" ∨ s = "p" ∨ s = "b" then 1 else 0
++
++/-- Where `y = (x^q)^(1/q)` has no value for an integer `q`, the rule is wrong. -/
++theorem rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample_not_substitution {𝕜 : Type} [RCLike 𝕜] {I : FieldInterpretation 𝕜} {P : PowerExtension I} (L : InterpretationLaws I P)
++    (hint : ∀ (u : 𝕜) (k : ℤ), u ≠ 0 → P.powDefined u k) {t : 𝕜} {j : ℤ} (t0 : t ≠ 0) (hy : ¬P.powDefined (t ^ j) ((j : 𝕜)⁻¹))
++    {cs : List Condition} {G H : Expr} (hc : ∀ k ∈ cs, ConditionHoldsWithPowers I P (rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample (j : 𝕜)) k) :
++    ¬SubstitutionHoldsForAllExponents I P "x" cs rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution.body G [("I1", H)] [("I1", rootOfMonomialPower)] := by
++  have sq : rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample (j : 𝕜) "q" = j := by simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample]
++  have sc : rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample (j : 𝕜) "c" = 1 := by simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample]
++  have sn : rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample (j : 𝕜) "n" = 1 := by simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample]
++  have sp : rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample (j : 𝕜) "p" = 1 := by simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample]
++  have sb : rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample (j : 𝕜) "b" = 1 := by simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample]
++  have sa : rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample (j : 𝕜) "a" = 0 := by simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample]
++  refine not_substitutionHoldsForAllExponents_of_variable_undefined (rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample (j : 𝕜)) t hc ?_ ?_
++  · filter_upwards [isOpen_ne.mem_nhds t0] with v hv
++    refine (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.2 ?_
++    simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution]
++    read_rule
++    simp only [sq, sc, sn, sp, sb, sa]
++    have h1 : P.powDefined v (j : 𝕜) := hint v j hv
++    have h2 : P.powDefined (1 * P.pow v (j : 𝕜)) 1 := by simpa using hint _ 1 (mul_ne_zero one_ne_zero (L.alg.ne_zero _ _ h1))
++    have h3 : P.powDefined (0 + 1 * P.pow (1 * P.pow v (j : 𝕜)) 1) 1 := by simpa using hint _ 1 (L.alg.ne_zero _ _ h2)
++    exact ⟨⟨h1, h2⟩, h3⟩
++  · rw [(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2]
++    simp only [rootOfMonomialPower]
++    read_rule
++    simp only [sq, sc, sn]
++    have e1 : ∀ u : 𝕜, P.pow u 1 = u := L.pow.pow_one
++    rw [e1, e1, L.pow.pow_int, inv_one, mul_one, one_mul, one_mul]
++    exact fun h => h.2.2.elim (fun h => absurd h.1 (by decide)) hy
++
++/-- Over ℂ at `q = 2`, `x = i`: the integrand is `-1`, and `y = (x^2)^(1/2)` has no value. -/
++theorem rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_not_holds_complex : ¬rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange.HoldsForAllExponentsWithHeads rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange.heads .complex := fun h => by
++  refine rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample_not_substitution (InterpretationLaws.complexWithHeads _) (fun u k hu => .inr ⟨hu, k, rfl⟩) (j := 2) Complex.I_ne_zero
++    (not_powDefined_sqrt_zpow_I _) (fun k hk => ?_) (substitutionHolds_of_nil_complex ⟨rfl, rfl, rfl⟩ h)
++  simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange, List.mem_cons, List.not_mem_nil, or_false] at hk
++  rcases hk with rfl | rfl | rfl | rfl <;> simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, FieldInterpretation.toInt?_eq]
++  · exact .inl (by simp)
++  · exact .inl (complexWithHeads_two_mul_inv_int _)
++
++/-- Over ℂ at `q = 2`, `x = i`: the integrand is `-1`, and `y = (x^2)^(1/2)` has no value. -/
++theorem rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_not_holds_complex : ¬rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable.heads .complex := fun h => by
++  refine rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample_not_substitution (InterpretationLaws.complexWithHeads _) (fun u k hu => .inr ⟨hu, k, rfl⟩) (j := 2) Complex.I_ne_zero
++    (not_powDefined_sqrt_zpow_I _) (fun k hk => ?_) (substitutionHolds_of_nil_complex ⟨rfl, rfl, rfl⟩ h)
++  simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable, List.mem_cons, List.not_mem_nil, or_false] at hk
++  rcases hk with rfl | rfl | rfl | rfl <;> simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++  exact .inl (by simp)
++
++/-- Over ℝ at `q = 3`, `x = -1`: the integrand is `-1`, and `y = (x^3)^(1/3)` has no value. -/
++theorem rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_real : ¬rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts.HoldsForAllExponentsWithHeads rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts.heads .real := fun h => by
++  refine rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample_not_substitution (InterpretationLaws.realWithHeads _) (fun u k hu => .inr ⟨hu, k, rfl⟩) (j := 3) (t := -1) (by norm_num)
++    (not_powDefined_cbrt_neg_one _) (fun k hk => ?_) (substitutionHolds_of_nil_real ⟨rfl, rfl, rfl⟩ h)
++  simp only [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts, List.mem_cons, List.not_mem_nil, or_false] at hk
++  rcases hk with rfl | rfl | rfl | rfl | rfl <;> simp [rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPowerSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++  exact .inl one_pos
++
++/-- Over ℝ on `x > 0`: every `q`. For an even `q` the integrand also has a value for `x < 0`, where `x^(1/k)` has none. -/
++def rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable : CalculusRule := { rubi01_01_03_01Rule054BinomialPowerSubstitution with
++  id := rubi01_01_03_01Rule054BinomialPowerSubstitution.id ++ "PositiveVariable"
++  conditions := [.rat (.var "n"),
++    .nint (.var "n"),
++    .gt (.var "c") (.int 0)]
++  offCutReal := [.var "x"]
++  description := "RUBI 1.1.3.1 #54: every q for x > 0" }
++
++/-- The heads `rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable` uses, with their registered meanings. -/
++def rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.heads : List HeadSemantics := [OSR.Heads.denominator]
++
++theorem rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_holds_real : rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.heads .real := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.heads, Heads.denominator], fun E hE => ⟨?_, ?_⟩⟩
++  · intro env hc ⟨t, ht⟩
++    have L := InterpretationLaws.realWithHeads E
++    have hc := L.allConditionsHold_of_conditions hc
++    have ht := ht.mono fun v h => (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h
++    simp only [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01Rule054BinomialPowerSubstitution] at hc ht ⊢
++    read_rule at hc ht
++    have h1 := ht.self_of_nhds.1
++    obtain ⟨ε, e1, h2, e2⟩ := exists_sign_of_pow_pos h1.1 ((mul_pos_iff_of_pos_left hc.2.2).1 (h1.2.resolve_right fun h => hc.2.1 h.2))
++    have hT : Filter.Tendsto (fun v : ℝ => ε * v) (𝓝 (ε * t)) (𝓝 t) := by
++      have h3 : Filter.Tendsto (fun v : ℝ => ε * v) (𝓝 (ε * t)) (𝓝 (ε * (ε * t))) := (show Continuous fun v : ℝ => ε * v by fun_prop).tendsto _
++      rwa [← mul_assoc, e1, one_mul] at h3
++    refine ⟨ε * t, ?_⟩
++    filter_upwards [hT.eventually ht, lt_mem_nhds h2] with v hv v0
++    have hv : ((PowerExtension.realWithHeads E).powDefined (ε * v) (env "q") ∧ (PowerExtension.realWithHeads E).powDefined (env "c" * (ε * v) ^ env "q") (env "n")) ∧
++      (PowerExtension.realWithHeads E).powDefined (env "a" + env "b" * (env "c" * (ε * v) ^ env "q") ^ env "n") (env "p") := hv
++    rw [e2] at hv
++    refine (definedWithPowers_undefinedOnBranchCutsOf_real _ _).2 ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.2 ?_, fun e he => ?_⟩
++    · read_rule
++      exact ⟨⟨.inl v0, hv.1.2⟩, hv.2⟩
++    · obtain rfl := List.mem_singleton.1 he
++      simpa [DefinedWithPowers, evalWithPowers] using v0
++  · have L := InterpretationLaws.realWithHeads E
++    refine L.root_through_denominator_substitution (hE Heads.denominator (by simp [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.heads]) _ rfl) (cs := rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.conditions)
++      (F' := undefinedOnBranchCutsOf rubi01_01_03_01Rule054BinomialPowerSubstitution.body [.var "x"]) (fun ρ => 0 < ρ "x") (fun ρ h => ?_) (fun ρ => ?_) fun env hc => ?_
++    · have h1 := (definedWithPowers_undefinedOnBranchCutsOf_real _ _).1 h
++      exact ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h1.1, (h1.2 _ (List.mem_singleton_self _)).2⟩
++    · rw [evalWithPowers_undefinedOnBranchCutsOf]; exact (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1
++    · simp only [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable] at hc
++      read_rule at hc
++      refine ⟨hc.1, fun v hw _ _ => ?_⟩
++      have hv : 0 < v := by simpa using hw
++      exact ⟨.realWithHeads E (.real hc.2.2 hv _), fun k _ => .realWithHeads E (.real hv _)⟩
++
++/-- `q = 2`, `n = 1/2`, `c = b = p = 1`; the others are `0`. -/
++def rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariableSample : String → ℂ := fun s => if s = "q" then 2 else if s = "n" then ((1 / 2 : ℚ) : ℂ) else if s = "c" ∨ s = "b" ∨ s = "p" then 1 else 0
++
++/-- Over ℂ at `q = 2`, `n = 1/2`, `x = -1`: the integrand is `1`, and `x^(1/2)` has no value. -/
++theorem rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_not_holds_complex : ¬rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.heads .complex := fun h => by
++  obtain ⟨E, hE⟩ := exists_admits_of_allHeadsHaveMeaning _ _ h.1
++  have hD : DenominatorHeadHasItsMeaning (FieldInterpretation.complex.withHeadInterpretation E) := hE Heads.denominator (by simp [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable.heads]) _ rfl
++  refine not_substitutionHoldsForAllExponents_of_variable_undefined rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariableSample (-1) (fun k hk => ?_) ?_
++    (not_definedWithPowers_rootThroughDenominator hD (by simp [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01Rule054BinomialPowerSubstitution, rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariableSample]) (by simp [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01Rule054BinomialPowerSubstitution])) (substitutionHolds_of_admits_complex hE ⟨rfl, rfl, rfl⟩ h)
++  · simp only [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable, List.mem_cons, List.not_mem_nil, or_false] at hk
++    rcases hk with rfl | rfl | rfl
++    · exact ⟨trivial, 1 / 2, by simp [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariableSample, evalWithPowers]⟩
++    · simp [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariableSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, FieldInterpretation.toInt?_eq]
++      exact fun k => two_inv_ne_int k
++    · simp [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariableSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++      exact complexWithHeads_zero_lt_one _
++  · have h1 : ContinuousAt (fun v : ℂ => v ^ 2) (-1) := by fun_prop
++    filter_upwards [isOpen_ne.mem_nhds (by norm_num : (-1 : ℂ) ≠ 0), h1.eventually (Complex.isOpen_slitPlane.mem_nhds (by norm_num [Complex.one_mem_slitPlane]))] with v v0 hv
++    have L := InterpretationLaws.complexWithHeads E
++    simp [rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01Rule054BinomialPowerSubstitution, rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariableSample, DefinedWithPowers, evalWithPowers]
++    have e2 : (PowerExtension.complexWithHeads E).pow v 2 = v ^ 2 := Complex.cpow_ofNat v 2
++    have h1 : (PowerExtension.complexWithHeads E).powDefined v 2 := .inr ⟨v0, 2, by norm_num⟩
++    have h2 : (PowerExtension.complexWithHeads E).powDefined ((PowerExtension.complexWithHeads E).pow v 2) 2⁻¹ := .inl (by rw [e2]; exact hv)
++    have h3 : (PowerExtension.complexWithHeads E).powDefined ((PowerExtension.complexWithHeads E).pow ((PowerExtension.complexWithHeads E).pow v 2) 2⁻¹) 1 :=
++      .inr ⟨L.alg.ne_zero _ _ h2, 1, by simp⟩
++    exact ⟨⟨h1, h2⟩, h3⟩
++
++/-- Over ℝ on `x > 0`: every `q`. For an even `q` the integrand also has a value for `x < 0`, where `x^(1/k)` has none. -/
++def rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable : CalculusRule := { rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution with
++  id := rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution.id ++ "PositiveVariable"
++  conditions := [.rat (.var "n"),
++    .nint (.var "n"),
++    .gt (.var "c") (.int 0)]
++  offCutReal := [.var "x"]
++  description := "RUBI unreleased 1.1.3.1 #65: every q for x > 0" }
++
++/-- The heads `rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable` uses, with their registered meanings. -/
++def rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable.heads : List HeadSemantics := [OSR.Heads.denominator]
++
++theorem rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_holds_real : rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable.heads .real := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable.heads, Heads.denominator], fun E hE => ⟨?_, ?_⟩⟩
++  · intro env hc ⟨t, ht⟩
++    have L := InterpretationLaws.realWithHeads E
++    have hc := L.allConditionsHold_of_conditions hc
++    have ht := ht.mono fun v h => (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h
++    simp only [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution] at hc ht ⊢
++    read_rule at hc ht
++    have h1 := ht.self_of_nhds.1
++    obtain ⟨ε, e1, h2, e2⟩ := exists_sign_of_pow_pos h1.1 ((mul_pos_iff_of_pos_left hc.2.2).1 (h1.2.resolve_right fun h => hc.2.1 h.2))
++    have hT : Filter.Tendsto (fun v : ℝ => ε * v) (𝓝 (ε * t)) (𝓝 t) := by
++      have h3 : Filter.Tendsto (fun v : ℝ => ε * v) (𝓝 (ε * t)) (𝓝 (ε * (ε * t))) := (show Continuous fun v : ℝ => ε * v by fun_prop).tendsto _
++      rwa [← mul_assoc, e1, one_mul] at h3
++    refine ⟨ε * t, ?_⟩
++    filter_upwards [hT.eventually ht, lt_mem_nhds h2] with v hv v0
++    have hv : ((PowerExtension.realWithHeads E).powDefined (ε * v) (env "q") ∧ (PowerExtension.realWithHeads E).powDefined (env "c" * (ε * v) ^ env "q") (env "n")) ∧
++      (PowerExtension.realWithHeads E).powDefined (env "a" + env "b" * (env "c" * (ε * v) ^ env "q") ^ env "n") (env "p") := hv
++    rw [e2] at hv
++    refine (definedWithPowers_undefinedOnBranchCutsOf_real _ _).2 ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.2 ?_, fun e he => ?_⟩
++    · read_rule
++      exact ⟨⟨.inl v0, hv.1.2⟩, hv.2⟩
++    · obtain rfl := List.mem_singleton.1 he
++      simpa [DefinedWithPowers, evalWithPowers] using v0
++  · have L := InterpretationLaws.realWithHeads E
++    refine L.root_through_denominator_substitution (hE Heads.denominator (by simp [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable.heads]) _ rfl) (cs := rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable.conditions)
++      (F' := undefinedOnBranchCutsOf rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution.body [.var "x"]) (fun ρ => 0 < ρ "x") (fun ρ h => ?_) (fun ρ => ?_) fun env hc => ?_
++    · have h1 := (definedWithPowers_undefinedOnBranchCutsOf_real _ _).1 h
++      exact ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h1.1, (h1.2 _ (List.mem_singleton_self _)).2⟩
++    · rw [evalWithPowers_undefinedOnBranchCutsOf]; exact (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1
++    · simp only [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable] at hc
++      read_rule at hc
++      refine ⟨hc.1, fun v hw _ _ => ?_⟩
++      have hv : 0 < v := by simpa using hw
++      exact ⟨.realWithHeads E (.real hc.2.2 hv _), fun k _ => .realWithHeads E (.real hv _)⟩
++
++/-- `q = 2`, `n = 1/2`, `c = b = p = 1`; the others are `0`. -/
++def rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariableSample : String → ℂ := fun s => if s = "q" then 2 else if s = "n" then ((1 / 2 : ℚ) : ℂ) else if s = "c" ∨ s = "b" ∨ s = "p" then 1 else 0
++
++/-- Over ℂ at `q = 2`, `n = 1/2`, `x = -1`: the integrand is `1`, and `x^(1/2)` has no value. -/
++theorem rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_not_holds_complex : ¬rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable.heads .complex := fun h => by
++  obtain ⟨E, hE⟩ := exists_admits_of_allHeadsHaveMeaning _ _ h.1
++  have hD : DenominatorHeadHasItsMeaning (FieldInterpretation.complex.withHeadInterpretation E) := hE Heads.denominator (by simp [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable.heads]) _ rfl
++  refine not_substitutionHoldsForAllExponents_of_variable_undefined rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariableSample (-1) (fun k hk => ?_) ?_
++    (not_definedWithPowers_rootThroughDenominator hD (by simp [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution, rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariableSample]) (by simp [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution])) (substitutionHolds_of_admits_complex hE ⟨rfl, rfl, rfl⟩ h)
++  · simp only [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable, List.mem_cons, List.not_mem_nil, or_false] at hk
++    rcases hk with rfl | rfl | rfl
++    · exact ⟨trivial, 1 / 2, by simp [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariableSample, evalWithPowers]⟩
++    · simp [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariableSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, FieldInterpretation.toInt?_eq]
++      exact fun k => two_inv_ne_int k
++    · simp [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariableSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++      exact complexWithHeads_zero_lt_one _
++  · have h1 : ContinuousAt (fun v : ℂ => v ^ 2) (-1) := by fun_prop
++    filter_upwards [isOpen_ne.mem_nhds (by norm_num : (-1 : ℂ) ≠ 0), h1.eventually (Complex.isOpen_slitPlane.mem_nhds (by norm_num [Complex.one_mem_slitPlane]))] with v v0 hv
++    have L := InterpretationLaws.complexWithHeads E
++    simp [rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable, rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution, rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariableSample, DefinedWithPowers, evalWithPowers]
++    have e2 : (PowerExtension.complexWithHeads E).pow v 2 = v ^ 2 := Complex.cpow_ofNat v 2
++    have h1 : (PowerExtension.complexWithHeads E).powDefined v 2 := .inr ⟨v0, 2, by norm_num⟩
++    have h2 : (PowerExtension.complexWithHeads E).powDefined ((PowerExtension.complexWithHeads E).pow v 2) 2⁻¹ := .inl (by rw [e2]; exact hv)
++    have h3 : (PowerExtension.complexWithHeads E).powDefined ((PowerExtension.complexWithHeads E).pow ((PowerExtension.complexWithHeads E).pow v 2) 2⁻¹) 1 :=
++      .inr ⟨L.alg.ne_zero _ _ h2, 1, by simp⟩
++    exact ⟨⟨h1, h2⟩, h3⟩
++
++end OSR.Rubi
+diff --git a/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialPowerRootForEveryExponent.lean b/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialPowerRootForEveryExponent.lean
+new file mode 100644
+index 00000000..35482d6d
+--- /dev/null
++++ b/OSR/Rubi/Chapter01/Section01_01_03_02/ProofsMonomialPowerRootForEveryExponent.lean
+@@ -0,0 +1,307 @@
++module
++
++public import OSR.Rubi.Chapter01.Section01_01_03_02.StatedRules002To112AndUnreleasedRules107To108
++public import OSR.Toolkit.RootsOfMonomialPowers
++import OSR.Toolkit.BranchCutListedExpressions
++import OSR.Toolkit.EulerShiftCovers
++import OSR.Toolkit.InverseTangentSubstitution
++import OSR.Toolkit.SubstitutionDomain
++
++/-!
++# `(d x)^m (a + b (c x^q)^n)^p` for every exponent `n`
++
++RUBI's rule 1.1.3.2 #111 substitutes `y = ((c x^q)^n/c^n)^(1/(n q))` for an `n` that is not an integer:
++`∫ (d x)^m (a + b (c x^q)^n)^p dx = (x (d x)^m/(y (d y)^m)) ∫ (d y)^m (a + b c^n y^(n q))^p dy`. The variants:
++
++* `WithoutSignChange`: over ℝ with no point left out, for every `n ≠ 0`, unless `n` and `q` are integers and `n q` is odd (and not 1 or -1);
++* `PositiveVariable`: over ℝ on `x > 0`, for every `n ≠ 0`;
++* `AwayFromBranchCuts`: over ℂ, off the cut of `(c x^q)^n/c^n` and of `d y`, integers `n` included.
++
++RUBI's rule 1.1.3.2 #110 substitutes `y = x^(1/k)` for a fraction `n` with the denominator `k`. `PositiveVariable` is the rule over ℝ on `x > 0`, for every `q`.
++
++Each variant is refuted over the other field.
++-/
++
++@[expose] public section
++noncomputable section
++
++namespace OSR.Rubi
++
++open OSR OSR.Calculus OSR.FractionalPower OSR.Toolkit Filter Topology
++
++/-- Over ℝ, no point left out: every `n ≠ 0`, unless `n` and `q` are integers and `n q` is odd (and not 1 or -1). -/
++def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange : CalculusRule := { rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution with
++  id := rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution.id ++ "WithoutSignChange"
++  conditions := [.ne (.var "n") (.int 0),
++    .ne (.var "q") (.int 0),
++    .defined (.pow (.var "c") (.var "n")),
++    .or (.or (.nint (.var "n")) (.nint (.var "q"))) (.or (.int (.app2 .mul (.app2 .mul (.var "n") (.var "q")) (.pow (.int 2) (.int (-1))))) (.int (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))))),
++    .or (.int (.var "m")) (.gt (.var "d") (.int 0))]
++  description := "RUBI 1.1.3.2 #111: every n where the base of y has no sign change" }
++
++/-- The heads `rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange` uses, with their registered meanings. -/
++def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange.heads : List HeadSemantics := []
++
++/-- Over ℝ on `x > 0`: every `n ≠ 0` and `q ≠ 0` for which `c^n` has a value. -/
++def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable : CalculusRule := { rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution with
++  id := rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution.id ++ "PositiveVariable"
++  conditions := [.ne (.var "n") (.int 0),
++    .ne (.var "q") (.int 0),
++    .defined (.pow (.var "c") (.var "n")),
++    .or (.int (.var "p")) (.or (.gt (.var "a") (.int 0)) (.gt (.app2 .mul (.var "b") (.pow (.var "c") (.var "n"))) (.int 0))),
++    .or (.int (.var "m")) (.gt (.var "d") (.int 0))]
++  offCutReal := [.var "x"]
++  description := "RUBI 1.1.3.2 #111: every n for x > 0" }
++
++/-- The heads `rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable` uses, with their registered meanings. -/
++def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads : List HeadSemantics := []
++
++/-- Over ℂ, off the cut of the base of `y` and of `d y`: `n q` is an integer, or `1/(n q)` is a real number from -1 to 1. -/
++def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts : CalculusRule := { rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution with
++  id := rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution.id ++ "AwayFromBranchCuts"
++  conditions := [.ne (.var "n") (.int 0),
++    .ne (.var "q") (.int 0),
++    .defined (.pow (.var "c") (.var "n")),
++    .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.int 1) (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1)))),
++    .or (.int (.app2 .mul (.var "n") (.var "q"))) (.ge (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))) (.int (-1)))]
++  offCutComplex := [(.app2 .mul (.var "d") (.pow (.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1)))) (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))))),
++    (.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1))))]
++  description := "RUBI 1.1.3.2 #111: every n off the cuts" }
++
++/-- The heads `rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts` uses, with their registered meanings. -/
++def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.heads : List HeadSemantics := []
++
++theorem rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_holds_real : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange.HoldsForAllExponentsWithHeads rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange.heads .real := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange.heads], fun E _ => ?_⟩
++  have L := InterpretationLaws.realWithHeads E
++  refine L.scaled_monomial_times_binomial_power_substitution (cs := rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange.conditions) (fun _ => True) (fun ρ h => ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h, trivial⟩) (fun ρ => (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1) fun env hc => ?_
++  simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange] at hc
++  read_rule at hc
++  have nq0 := mul_ne_zero hc.1 hc.2.1
++  refine ⟨nq0, fun v _ h0 h1 h2 => ?_⟩
++  have hM := monomialPowerHasRootAt_real_of_conditions nq0 h1 h2 hc.2.2.1 (hc.2.2.2.1.imp_right (·.imp_right And.right))
++  exact ⟨hM, powDefined_mul_root_real h0 (L.alg.ne_zero _ _ hM.root) (fun hv => Real.rpow_pos_of_pos (monomial_power_ratio_pos_of_pos hv hc.2.2.1) _) hc.2.2.2.2⟩
++
++theorem rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_real : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads .real := by
++  refine holdsForAllExponentsWithHeads_substitution_covers ⟨rfl, rfl, rfl, rfl⟩ (by simp [AllHeadsHaveMeaning, rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads]) (fun E env hc ht => ?_) fun E => ?_
++  · have L := InterpretationLaws.realWithHeads E
++    have hc := L.allConditionsHold_of_conditions hc
++    obtain ⟨t, ht⟩ := ht
++    have ht := (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 ht.self_of_nhds
++    simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable, rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution] at hc ht ⊢
++    read_rule at hc ht
++    obtain ⟨s, -, h⟩ := exists_pos_of_binomial_of_monomial_power hc.2.2.1 hc.2.1 (hc.2.2.2.1.imp_right (·.imp_right And.right)) ht.2.1.2 ht.2.2
++    refine ⟨s, h.mono fun v ⟨h1, h2, h3⟩ => (definedWithPowers_undefinedOnBranchCutsOf_real _ _).2 ⟨?_, fun e he => ?_⟩⟩
++    · refine (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.2 ?_
++      read_rule
++      refine ⟨?_, ⟨.inl h1, h2⟩, h3⟩
++      have d0 : env "d" ≠ 0 := left_ne_zero_of_mul (L.pow.ne_zero _ _ ht.1)
++      exact hc.2.2.2.2.elim (fun h => .inr ⟨mul_ne_zero d0 h1.ne', h⟩) fun h => .inl (mul_pos h h1)
++    · obtain rfl := List.mem_singleton.1 he
++      simpa [DefinedWithPowers, evalWithPowers] using h1
++  · have L := InterpretationLaws.realWithHeads E
++    refine L.scaled_monomial_times_binomial_power_substitution (cs := rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable.conditions) (F' := undefinedOnBranchCutsOf rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution.body [.var "x"])
++      (fun ρ => 0 < ρ "x") (fun ρ h => ?_) (fun ρ => ?_) fun env hc => ?_
++    · have h1 := (definedWithPowers_undefinedOnBranchCutsOf_real _ _).1 h
++      exact ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h1.1, (h1.2 _ (List.mem_singleton_self _)).2⟩
++    · rw [evalWithPowers_undefinedOnBranchCutsOf]; exact (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1
++    · simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable] at hc
++      read_rule at hc
++      have nq0 := mul_ne_zero hc.1 hc.2.1
++      refine ⟨nq0, fun v hw h0 h1 h2 => ?_⟩
++      have hv : 0 < v := by simpa using hw
++      have hM := monomialPowerHasRootAt_real hc.2.2.1 nq0 (monomial_power_ratio_pos_of_pos hv hc.2.2.1)
++      exact ⟨hM, powDefined_mul_root_real h0 (L.alg.ne_zero _ _ hM.root) (fun hv => Real.rpow_pos_of_pos (monomial_power_ratio_pos_of_pos hv hc.2.2.1) _) hc.2.2.2.2⟩
++
++theorem rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_holds_complex : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.HoldsForAllExponentsWithHeads rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.heads .complex := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.heads], fun E _ => ⟨?_, ?_⟩⟩
++  · have L := InterpretationLaws.complexWithHeads E
++    refine BranchCutsAreThin.cons ?_ ?_
++    · refine branchCutsAreThin_of_defined_near_and_varying fun env hc t hF e he => ?_
++      obtain rfl := List.mem_singleton.1 he
++      have hc := L.allConditionsHold_of_conditions hc
++      simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts] at hc
++      read_rule at hc
++      have hF := hF.mono fun v h => (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h
++      simp only [fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).1, fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).2]
++      simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts, rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution] at hF ⊢
++      read_rule at hF ⊢
++      have c0 : env "c" ≠ 0 := L.pow.ne_zero _ _ hc.2.2.1
++      have K0 := L.alg.ne_zero _ _ hc.2.2.1
++      refine ⟨(hF.filter_mono nhdsWithin_le_nhds).mono fun v h => ⟨h.2.1, hc.2.2.1, K0⟩, ?_⟩
++      exact (HasNonzeroDerivativeNear.const_mul (((HasNonzeroDerivativeNear.var t).pow hc.2.1 (hF.mono fun v h => h.2.1.1)).const_mul c0 |>.pow hc.1 (hF.mono fun v h => h.2.1.2))
++        (inv_ne_zero K0)).congr fun v => mul_comm _ _
++    · refine branchCutsAreThin_of_defined_near_and_varying fun env hc t hF e he => ?_
++      obtain rfl := List.mem_singleton.1 he
++      have hc := L.allConditionsHold_of_conditions hc
++      simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts] at hc
++      read_rule at hc
++      have hF := hF.mono fun v h => (definedWithPowers_undefinedOnBranchCutsOf_complex _ _).1 h
++      have hF := hF.mono fun v h => And.intro ((L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h.1) (h.2 _ (List.mem_singleton_self _)).2
++      simp only [fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).1, fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).2] at hF ⊢
++      simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts, rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution] at hF ⊢
++      read_rule at hF ⊢
++      have nq0 := mul_ne_zero hc.1 hc.2.1
++      have d0 : env "d" ≠ 0 := left_ne_zero_of_mul (L.pow.ne_zero _ _ hF.self_of_nhds.1.1)
++      have K0 := L.alg.ne_zero _ _ hc.2.2.1
++      refine ⟨(hF.filter_mono nhdsWithin_le_nhds).mono fun v h => ⟨⟨h.1.2.1, hc.2.2.1, K0⟩, nq0, .inr (.inl h.2)⟩, ?_⟩
++      refine HasNonzeroDerivativeNear.const_mul ⟨fun v => (PowerExtension.complexWithHeads E).pow ((PowerExtension.complexWithHeads E).pow (env "c" * (PowerExtension.complexWithHeads E).pow v (env "q")) (env "n") * ((PowerExtension.complexWithHeads E).pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹ * v⁻¹,
++        Filter.Eventually.filter_mono nhdsWithin_le_nhds ?_⟩ d0
++      filter_upwards [hF] with v h
++      exact ⟨(L.hasStrictDerivAt_root_of_monomial_power nq0 h.1.2.1.1 h.1.2.1.2 hc.2.2.1 (.inl h.2)).hasDerivAt, mul_ne_zero (L.alg.ne_zero _ _ (.inl h.2)) (inv_ne_zero (L.pow.ne_zero _ _ h.1.2.1.1))⟩
++  · have L := InterpretationLaws.complexWithHeads E
++    refine L.scaled_monomial_times_binomial_power_substitution (cs := rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.conditions)
++      (F' := undefinedOnBranchCutsOf rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution.body rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.offCutComplex)
++      (fun ρ => (ρ "c" * ρ "x" ^ ρ "q") ^ ρ "n" * (ρ "c" ^ ρ "n")⁻¹ ∈ Complex.slitPlane ∧ ρ "d" * ((ρ "c" * ρ "x" ^ ρ "q") ^ ρ "n" * (ρ "c" ^ ρ "n")⁻¹) ^ (ρ "n" * ρ "q")⁻¹ ∈ Complex.slitPlane) (fun ρ h => ?_) (fun ρ => ?_) fun env hc => ?_
++    · have h1 := (definedWithPowers_undefinedOnBranchCutsOf_complex _ _).1 h
++      have h2 := (h1.2 (.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1)))) (by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts])).2
++      have h3 := (h1.2 (.app2 .mul (.var "d") (.pow (.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1)))) (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1))))) (by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts])).2
++      simp only [fun ρ e => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ e).1] at h2 h3
++      read_rule at h2 h3
++      exact ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h1.1, h2, h3⟩
++    · rw [evalWithPowers_undefinedOnBranchCutsOf]; exact (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1
++    · simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts] at hc
++      read_rule at hc
++      have nq0 := mul_ne_zero hc.1 hc.2.1
++      refine ⟨nq0, fun v hw h0 h1 h2 => ?_⟩
++      simp only [Function.update_self, ne_eq, String.reduceEq, not_false_eq_true, Function.update_of_ne] at hw
++      exact ⟨monomialPowerHasRootAt_complex hc.2.2.1 nq0 hw.1 (int_or_inverse_real_of_conditions hc.2.2.2.1 hc.2.2.2.2), .inl hw.2⟩
++
++/-- `n = p = b = c = 1`, `d = 1`, with `q` as given; the others are `0`. -/
++def rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample {𝕜 : Type} [RCLike 𝕜] (q : 𝕜) : String → 𝕜 := fun s => if s = "q" then q else if s = "c" ∨ s = "n" ∨ s = "p" ∨ s = "b" ∨ s = "d" then 1 else 0
++
++/-- Where `y = (x^q)^(1/q)` has no value for an integer `q`, the rule is wrong. -/
++theorem rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample_not_substitution {𝕜 : Type} [RCLike 𝕜] {I : FieldInterpretation 𝕜} {P : PowerExtension I} (L : InterpretationLaws I P)
++    (hint : ∀ (u : 𝕜) (k : ℤ), u ≠ 0 → P.powDefined u k) {t : 𝕜} {j : ℤ} (t0 : t ≠ 0) (hy : ¬P.powDefined (t ^ j) ((j : 𝕜)⁻¹))
++    {cs : List Condition} {G H : Expr} (hc : ∀ k ∈ cs, ConditionHoldsWithPowers I P (rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜)) k) :
++    ¬SubstitutionHoldsForAllExponents I P "x" cs rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution.body G [("I1", H)] [("I1", rootOfMonomialPower)] := by
++  have sq : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜) "q" = j := by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample]
++  have sc : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜) "c" = 1 := by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample]
++  have sn : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜) "n" = 1 := by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample]
++  have sp : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜) "p" = 1 := by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample]
++  have sb : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜) "b" = 1 := by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample]
++  have sa : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜) "a" = 0 := by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample]
++  have sd : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜) "d" = 1 := by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample]
++  have sm : rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜) "m" = 0 := by simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample]
++  refine not_substitutionHoldsForAllExponents_of_variable_undefined (rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample (j : 𝕜)) t hc ?_ ?_
++  · filter_upwards [isOpen_ne.mem_nhds t0] with v hv
++    refine (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.2 ?_
++    simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution]
++    read_rule
++    simp only [sq, sc, sn, sp, sb, sa, sd, sm]
++    have h1 : P.powDefined v (j : 𝕜) := hint v j hv
++    have h2 : P.powDefined (1 * P.pow v (j : 𝕜)) 1 := by simpa using hint _ 1 (mul_ne_zero one_ne_zero (L.alg.ne_zero _ _ h1))
++    have h3 : P.powDefined (0 + 1 * P.pow (1 * P.pow v (j : 𝕜)) 1) 1 := by simpa using hint _ 1 (L.alg.ne_zero _ _ h2)
++    exact ⟨by simpa using hint _ 0 (mul_ne_zero one_ne_zero hv), ⟨h1, h2⟩, h3⟩
++  · rw [(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2]
++    simp only [rootOfMonomialPower]
++    read_rule
++    simp only [sq, sc, sn]
++    have e1 : ∀ u : 𝕜, P.pow u 1 = u := L.pow.pow_one
++    rw [e1, e1, L.pow.pow_int, inv_one, mul_one, one_mul, one_mul]
++    exact fun h => h.2.2.elim (fun h => absurd h.1 (by decide)) hy
++
++/-- Over ℂ at `q = 2`, `x = i`: the integrand is `-1`, and `y = (x^2)^(1/2)` has no value. -/
++theorem rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_not_holds_complex : ¬rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange.HoldsForAllExponentsWithHeads rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange.heads .complex := fun h => by
++  refine rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample_not_substitution (InterpretationLaws.complexWithHeads _) (fun u k hu => .inr ⟨hu, k, rfl⟩) (j := 2) Complex.I_ne_zero
++    (not_powDefined_sqrt_zpow_I _) (fun k hk => ?_) (substitutionHolds_of_nil_complex ⟨rfl, rfl, rfl⟩ h)
++  simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange, List.mem_cons, List.not_mem_nil, or_false] at hk
++  rcases hk with rfl | rfl | rfl | rfl | rfl <;> simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, FieldInterpretation.toInt?_eq]
++  · exact .inl (by simp)
++  · exact .inl (complexWithHeads_two_mul_inv_int _)
++
++/-- Over ℂ at `q = 2`, `x = i`: the integrand is `-1`, and `y = (x^2)^(1/2)` has no value. -/
++theorem rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_complex : ¬rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads .complex := fun h => by
++  refine rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample_not_substitution (InterpretationLaws.complexWithHeads _) (fun u k hu => .inr ⟨hu, k, rfl⟩) (j := 2) Complex.I_ne_zero
++    (not_powDefined_sqrt_zpow_I _) (fun k hk => ?_) (substitutionHolds_of_nil_complex ⟨rfl, rfl, rfl⟩ h)
++  simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable, List.mem_cons, List.not_mem_nil, or_false] at hk
++  rcases hk with rfl | rfl | rfl | rfl | rfl <;> simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++  exact .inl (by simp)
++
++/-- Over ℝ at `q = 3`, `x = -1`: the integrand is `-1`, and `y = (x^3)^(1/3)` has no value. -/
++theorem rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_not_holds_real : ¬rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.HoldsForAllExponentsWithHeads rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts.heads .real := fun h => by
++  refine rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample_not_substitution (InterpretationLaws.realWithHeads _) (fun u k hu => .inr ⟨hu, k, rfl⟩) (j := 3) (t := -1) (by norm_num)
++    (not_powDefined_cbrt_neg_one _) (fun k hk => ?_) (substitutionHolds_of_nil_real ⟨rfl, rfl, rfl⟩ h)
++  simp only [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts, List.mem_cons, List.not_mem_nil, or_false] at hk
++  rcases hk with rfl | rfl | rfl | rfl | rfl <;> simp [rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPowerSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++  exact .inl one_pos
++
++/-- Over ℝ on `x > 0`: every `q`. For an even `q` the integrand also has a value for `x < 0`, where `x^(1/k)` has none. -/
++def rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable : CalculusRule := { rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution with
++  id := rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution.id ++ "PositiveVariable"
++  conditions := [.rat (.var "n"),
++    .nint (.var "n"),
++    .gt (.var "c") (.int 0),
++    .or (.int (.var "m")) (.gt (.var "d") (.int 0))]
++  offCutReal := [.var "x"]
++  description := "RUBI 1.1.3.2 #110: every q for x > 0" }
++
++/-- The heads `rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable` uses, with their registered meanings. -/
++def rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads : List HeadSemantics := [OSR.Heads.denominator]
++
++theorem rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_real : rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads .real := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads, Heads.denominator], fun E hE => ⟨?_, ?_⟩⟩
++  · intro env hc ⟨t, ht⟩
++    have L := InterpretationLaws.realWithHeads E
++    have hc := L.allConditionsHold_of_conditions hc
++    have ht := ht.mono fun v h => (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h
++    simp only [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable, rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution] at hc ht ⊢
++    read_rule at hc ht
++    have h1 := ht.self_of_nhds.2.1
++    obtain ⟨ε, e1, h2, e2⟩ := exists_sign_of_pow_pos h1.1 ((mul_pos_iff_of_pos_left hc.2.2.1).1 (h1.2.resolve_right fun h => hc.2.1 h.2))
++    have hT : Filter.Tendsto (fun v : ℝ => ε * v) (𝓝 (ε * t)) (𝓝 t) := by
++      have h3 : Filter.Tendsto (fun v : ℝ => ε * v) (𝓝 (ε * t)) (𝓝 (ε * (ε * t))) := (show Continuous fun v : ℝ => ε * v by fun_prop).tendsto _
++      rwa [← mul_assoc, e1, one_mul] at h3
++    refine ⟨ε * t, ?_⟩
++    filter_upwards [hT.eventually ht, lt_mem_nhds h2] with v hv v0
++    have hv : (PowerExtension.realWithHeads E).powDefined (env "d" * (ε * v)) (env "m") ∧ ((PowerExtension.realWithHeads E).powDefined (ε * v) (env "q") ∧ (PowerExtension.realWithHeads E).powDefined (env "c" * (ε * v) ^ env "q") (env "n")) ∧
++      (PowerExtension.realWithHeads E).powDefined (env "a" + env "b" * (env "c" * (ε * v) ^ env "q") ^ env "n") (env "p") := hv
++    rw [e2] at hv
++    refine (definedWithPowers_undefinedOnBranchCutsOf_real _ _).2 ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.2 ?_, fun e he => ?_⟩
++    · read_rule
++      refine ⟨?_, ⟨.inl v0, hv.2.1.2⟩, hv.2.2⟩
++      have d0 : env "d" ≠ 0 := left_ne_zero_of_mul (L.pow.ne_zero _ _ hv.1)
++      exact hc.2.2.2.elim (fun h => .inr ⟨mul_ne_zero d0 v0.ne', h⟩) fun h => .inl (mul_pos h v0)
++    · obtain rfl := List.mem_singleton.1 he
++      simpa [DefinedWithPowers, evalWithPowers] using v0
++  · have L := InterpretationLaws.realWithHeads E
++    refine L.root_through_denominator_substitution_with_factor (hE Heads.denominator (by simp [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads]) _ rfl) (cs := rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable.conditions)
++      (F' := undefinedOnBranchCutsOf rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution.body [.var "x"]) (fun ρ => 0 < ρ "x") (fun ρ h => ?_) (fun ρ => ?_) fun env hc => ?_
++    · have h1 := (definedWithPowers_undefinedOnBranchCutsOf_real _ _).1 h
++      exact ⟨(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2.1 h1.1, (h1.2 _ (List.mem_singleton_self _)).2⟩
++    · rw [evalWithPowers_undefinedOnBranchCutsOf]; exact (L.evalWithPowers_eq_exprValue_and_defined_iff _ _).1
++    · simp only [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable] at hc
++      read_rule at hc
++      refine ⟨hc.1, fun v hw _ _ => ?_⟩
++      have hv : 0 < v := by simpa using hw
++      exact ⟨.realWithHeads E (.real hc.2.2.1 hv _), fun k _ => .realWithHeads E (.real hv _)⟩
++
++/-- `q = 2`, `n = 1/2`, `c = b = p = 1`, `d = 1`; the others are `0`. -/
++def rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariableSample : String → ℂ := fun s => if s = "q" then 2 else if s = "n" then ((1 / 2 : ℚ) : ℂ) else if s = "c" ∨ s = "b" ∨ s = "p" ∨ s = "d" then 1 else 0
++
++/-- Over ℂ at `q = 2`, `n = 1/2`, `x = -1`: the integrand is `1`, and `x^(1/2)` has no value. -/
++theorem rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_complex : ¬rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable.HoldsForAllExponentsWithHeads rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads .complex := fun h => by
++  obtain ⟨E, hE⟩ := exists_admits_of_allHeadsHaveMeaning _ _ h.1
++  have hD : DenominatorHeadHasItsMeaning (FieldInterpretation.complex.withHeadInterpretation E) := hE Heads.denominator (by simp [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable.heads]) _ rfl
++  refine not_substitutionHoldsForAllExponents_of_variable_undefined rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariableSample (-1) (fun k hk => ?_) ?_
++    (not_definedWithPowers_rootThroughDenominator hD (by simp [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable, rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution, rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariableSample]) (by simp [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable, rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution])) (substitutionHolds_of_admits_complex hE ⟨rfl, rfl, rfl⟩ h)
++  · simp only [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable, List.mem_cons, List.not_mem_nil, or_false] at hk
++    rcases hk with rfl | rfl | rfl | rfl
++    · exact ⟨trivial, 1 / 2, by simp [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariableSample, evalWithPowers]⟩
++    · simp [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariableSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, FieldInterpretation.toInt?_eq]
++      exact fun k => two_inv_ne_int k
++    · simp [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariableSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++      exact complexWithHeads_zero_lt_one _
++    · simp [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariableSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers]
++  · have h1 : ContinuousAt (fun v : ℂ => v ^ 2) (-1) := by fun_prop
++    filter_upwards [isOpen_ne.mem_nhds (by norm_num : (-1 : ℂ) ≠ 0), h1.eventually (Complex.isOpen_slitPlane.mem_nhds (by norm_num [Complex.one_mem_slitPlane]))] with v v0 hv
++    have L := InterpretationLaws.complexWithHeads E
++    simp [rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable, rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution, rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariableSample, DefinedWithPowers, evalWithPowers]
++    have e2 : (PowerExtension.complexWithHeads E).pow v 2 = v ^ 2 := Complex.cpow_ofNat v 2
++    have h1 : (PowerExtension.complexWithHeads E).powDefined v 2 := .inr ⟨v0, 2, by norm_num⟩
++    have h2 : (PowerExtension.complexWithHeads E).powDefined ((PowerExtension.complexWithHeads E).pow v 2) 2⁻¹ := .inl (by rw [e2]; exact hv)
++    have h3 : (PowerExtension.complexWithHeads E).powDefined ((PowerExtension.complexWithHeads E).pow ((PowerExtension.complexWithHeads E).pow v 2) 2⁻¹) 1 :=
++      .inr ⟨L.alg.ne_zero _ _ h2, 1, by simp⟩
++    exact ⟨.inr ⟨v0, 0, by simp⟩, ⟨h1, h2⟩, h3⟩
++
++end OSR.Rubi
+diff --git a/OSR/Toolkit/RootsOfMonomialPowers.lean b/OSR/Toolkit/RootsOfMonomialPowers.lean
+new file mode 100644
+index 00000000..381c21f4
+--- /dev/null
++++ b/OSR/Toolkit/RootsOfMonomialPowers.lean
+@@ -0,0 +1,499 @@
++module
++
++public import OSR.Toolkit.MonomialTower
++public import OSR.Toolkit.RootSubstitution
++public import OSR.Toolkit.RootsOfMonomials
++import OSR.Toolkit.ExponentialRules
++import OSR.Toolkit.LocalSubstitution
++import OSR.Toolkit.PowerWeight
++import OSR.Toolkit.ReciprocalPowers
++import OSR.Toolkit.SubstitutionDomain
++
++/-!
++# The substitution of a root of `(c x^q)^n`, and of `x^(1/k)`
++
++RUBI writes `∫ (a + b (c x^q)^n)^p dx` with `y = ((c x^q)^n/c^n)^(1/(n q))`, a constant times `x`, or for a fraction `n` with
++`y = x^(1/k)`, `k = Denominator[n]`.
++
++* `MonomialPowerHasRootAt`: what the first `y` needs at a point; `monomialPowerHasRootAt_real`, `monomialPowerHasRootAt_real_of_conditions`
++  and `monomialPowerHasRootAt_complex` say when it has that;
++* `InterpretationLaws.scaled_binomial_power_substitution` and `InterpretationLaws.scaled_monomial_times_binomial_power_substitution`: the rule,
++  the second with a factor `(d x)^m`;
++* `InterpretationLaws.root_through_denominator_substitution` and `InterpretationLaws.root_through_denominator_substitution_with_factor`: the rule with `y = x^(1/k)`, for an integrand
++  that may leave points out;
++* `exists_pos_of_binomial_of_monomial_power` and `exists_sign_of_pow_pos`: over ℝ the cut `x > 0` leaves a point.
++-/
++
++@[expose] public section
++noncomputable section
++
++namespace OSR.Toolkit
++
++open OSR OSR.Calculus OSR.FractionalPower Filter Topology
++
++variable {𝕜 : Type} [RCLike 𝕜] {I : FieldInterpretation 𝕜} {P : PowerExtension I}
++
++/-- `((c x^q)^n/c^n)^(1/(n q))`. -/
++def rootOfMonomialPower : Expr :=
++  .pow (.app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.var "n")) (.pow (.pow (.var "c") (.var "n")) (.int (-1))))
++    (.pow (.app2 .mul (.var "n") (.var "q")) (.int (-1)))
++
++/-- `(a + b c^n y^(n q))^p` with `x` for `y`. -/
++def scaledBinomialOfRoot : Expr :=
++  .pow (.app2 .add (.var "a") (.app2 .mul (.app2 .mul (.var "b") (.pow (.var "c") (.var "n"))) (.pow (.var "x") (.app2 .mul (.var "n") (.var "q"))))) (.var "p")
++
++/-- What `y = (u)^(1/(n q))`, `u = (c x^q)^n/c^n`, needs at `x = v` to be a new variable with `c^n y^(n q) = (c x^q)^n`. -/
++structure MonomialPowerHasRootAt (P : PowerExtension I) (env : String → 𝕜) (v : 𝕜) : Prop where
++  coeff : P.powDefined (env "c") (env "n")
++  root : P.powDefined (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹
++  pow_defined : P.powDefined (P.pow (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹) (env "n" * env "q")
++  pow_eq : P.pow (P.pow (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹) (env "n" * env "q") =
++    P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹
++
++/-- `y' = y/x` for the root `y` of `(c x^q)^n/c^n`. -/
++theorem InterpretationLaws.hasStrictDerivAt_root_of_monomial_power (L : InterpretationLaws I P) {c n q v : 𝕜} (nq0 : n * q ≠ 0) (h1 : P.powDefined v q)
++    (h2 : P.powDefined (c * P.pow v q) n) (h3 : P.powDefined c n) (h4 : P.powDefined (P.pow (c * P.pow v q) n * (P.pow c n)⁻¹) (n * q)⁻¹) :
++    HasStrictDerivAt (fun w => P.pow (P.pow (c * P.pow w q) n * (P.pow c n)⁻¹) (n * q)⁻¹)
++      (P.pow (P.pow (c * P.pow v q) n * (P.pow c n)⁻¹) (n * q)⁻¹ * v⁻¹) v := by
++  have u0 := L.pow.ne_zero _ _ h2
++  have v0 := L.pow.ne_zero _ _ h1
++  have hx := hasStrictDerivAt_powerExtension_comp L.pow (hasStrictDerivAt_id v) h1
++  refine (hasStrictDerivAt_powerExtension_comp L.pow ((hasStrictDerivAt_powerExtension_comp L.pow (hx.const_mul c) h2).mul_const (P.pow c n)⁻¹) h4).congr_deriv ?_
++  have c0 := left_ne_zero_of_mul u0
++  have V0 := right_ne_zero_of_mul u0
++  have C0 := L.alg.ne_zero _ _ h3
++  have X0 := L.alg.ne_zero _ _ h2
++  have n0 := left_ne_zero_of_mul nq0
++  have q0 := right_ne_zero_of_mul nq0
++  simp only [id]
++  generalize P.pow (P.pow (c * P.pow v q) n * (P.pow c n)⁻¹) (n * q)⁻¹ = Y
++  generalize P.pow (c * P.pow v q) n = X at X0 ⊢
++  generalize P.pow v q = V at V0 ⊢
++  generalize P.pow c n = K at C0 ⊢
++  field_simp
++
++/-- **`∫ (a + b (c x^q)^n)^p dx = (x/y) ∫ (a + b c^n y^(n q))^p dy`** with `y = ((c x^q)^n/c^n)^(1/(n q))`, wherever `y` is a root in the sense of `MonomialPowerHasRootAt`. -/
++theorem InterpretationLaws.scaled_binomial_power_substitution (L : InterpretationLaws I P) {cs : List Condition} {F' : Expr} (Q : (String → 𝕜) → Prop)
++    (hF' : ∀ ρ, DefinedWithPowers I P ρ F' → TermIsDefined I P ρ binomialOfMonomialPower ∧ Q ρ)
++    (hv : ∀ ρ, evalWithPowers I P ρ F' = exprValue I P ρ binomialOfMonomialPower)
++    (hs : ∀ env : String → 𝕜, AllConditionsHold I P env cs → env "n" * env "q" ≠ 0 ∧ ∀ v, Q (Function.update env "x" v) → P.powDefined v (env "q") →
++      P.powDefined (env "c" * P.pow v (env "q")) (env "n") → MonomialPowerHasRootAt P env v) :
++    SubstitutionHoldsForAllExponents I P "x" cs F' (.app2 .mul (.app2 .mul (.var "x") (.pow rootOfMonomialPower (.int (-1)))) (.var "I1"))
++      [("I1", scaledBinomialOfRoot)] [("I1", rootOfMonomialPower)] := by
++  refine L.substitution_holds_with_locally_constant_factor Q ⟨by decide, by decide⟩ hF' hv fun env hc t hF => ?_
++  obtain ⟨nq0, hs⟩ := hs env hc
++  simp only [binomialOfMonomialPower, scaledBinomialOfRoot, rootOfMonomialPower] at hF ⊢
++  read_rule at hF ⊢
++  have hcst : ∀ᶠ v in 𝓝 t, HasDerivAt (fun w => w * (P.pow (P.pow (env "c" * P.pow w (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹)⁻¹) 0 v := by
++    filter_upwards [hF] with v ⟨⟨⟨h1, h2⟩, _⟩, hq⟩
++    obtain ⟨h3, h4, -, -⟩ := hs v hq h1 h2
++    have hd := L.hasStrictDerivAt_root_of_monomial_power nq0 h1 h2 h3 h4
++    have Y0 := L.alg.ne_zero _ _ h4
++    have v0 := L.pow.ne_zero _ _ h1
++    refine ((hasDerivAt_id v).mul (hd.hasDerivAt.inv Y0)).congr_deriv ?_
++    simp only [id, Pi.inv_apply]
++    field_simp
++    ring
++  refine ⟨t * (P.pow (P.pow (env "c" * P.pow t (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹)⁻¹,
++    fun v => P.pow (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹ * v⁻¹, ?_⟩
++  filter_upwards [hF, eventually_const_of_hasDerivAt_zero hcst] with v ⟨⟨⟨h1, h2⟩, h4⟩, hq⟩ hC
++  obtain ⟨h3, h5, h6, h7⟩ := hs v hq h1 h2
++  have hd := L.hasStrictDerivAt_root_of_monomial_power nq0 h1 h2 h3 h5
++  have Y0 := L.alg.ne_zero _ _ h5
++  have v0 := L.pow.ne_zero _ _ h1
++  have C0 := L.alg.ne_zero _ _ h3
++  have e1 : env "b" * P.pow (env "c") (env "n") * (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) =
++      env "b" * P.pow (env "c" * P.pow v (env "q")) (env "n") := by
++    generalize P.pow (env "c" * P.pow v (env "q")) (env "n") = X
++    field_simp
++  rw [← hC, h7, e1]
++  refine ⟨⟨⟨⟨⟨h1, h2⟩, h3, C0⟩, nq0, .inr h5⟩, hd, mul_ne_zero Y0 (inv_ne_zero v0)⟩, ⟨⟨⟨⟨⟨h1, h2⟩, h3, C0⟩, nq0, .inr h5⟩, Y0⟩, rfl⟩, ⟨⟨h3, .inr h6⟩, h4⟩, ?_⟩
++  generalize P.pow (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹ = Y at Y0 ⊢
++  field_simp
++
++/-- Over ℂ, off the cut of `(c x^q)^n/c^n`: `n q` is an integer, or `1/(n q)` is a real number from -1 to 1. -/
++theorem monomialPowerHasRootAt_complex {E : HeadInterpretation ℂ} {env : String → ℂ} {v : ℂ} (hc : (PowerExtension.complexWithHeads E).powDefined (env "c") (env "n"))
++    (nq0 : env "n" * env "q" ≠ 0) (hu : (env "c" * v ^ env "q") ^ env "n" * (env "c" ^ env "n")⁻¹ ∈ Complex.slitPlane)
++    (hn : (∃ k : ℤ, env "n" * env "q" = k) ∨ ∃ r : ℝ, (env "n" * env "q")⁻¹ = r ∧ |r| ≤ 1) :
++    MonomialPowerHasRootAt (PowerExtension.complexWithHeads E) env v := by
++  have L := InterpretationLaws.complexWithHeads E
++  have h4 : (PowerExtension.complexWithHeads E).powDefined ((PowerExtension.complexWithHeads E).pow (env "c" * (PowerExtension.complexWithHeads E).pow v (env "q")) (env "n") *
++    ((PowerExtension.complexWithHeads E).pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹ := .inl hu
++  have h1 : ∀ u : ℂ, (PowerExtension.complexWithHeads E).pow u 1 = u := Complex.cpow_one
++  rcases hn with ⟨k, hk⟩ | ⟨r, hr, r1⟩
++  · refine ⟨hc, h4, ?_, ?_⟩
++    · rw [hk] at h4 ⊢; exact L.pow.int_defined _ _ (L.alg.ne_zero _ _ h4)
++    · have h5 := (L.alg.mul_int _ _ k h4).2
++      rw [hk] at nq0 h5 ⊢
++      rw [L.pow.pow_int, ← h5, inv_mul_cancel₀ nq0, h1]
++  · have h5 := PowersOfPowerMultiplyAt.complexWithHeads E (PowersOfPowerMultiplyAt.complex hu r1) (env "n" * env "q")
++    rw [← hr] at h5
++    exact ⟨hc, h4, h5.1, h5.2.trans (by rw [inv_mul_cancel₀ nq0]; exact h1 _)⟩
++
++/-- The same rule with a factor `(d x)^m`: `d y` needs a power with exponent `m`, too. -/
++theorem InterpretationLaws.scaled_monomial_times_binomial_power_substitution (L : InterpretationLaws I P) {cs : List Condition} {F' : Expr} (Q : (String → 𝕜) → Prop)
++    (hF' : ∀ ρ, DefinedWithPowers I P ρ F' → TermIsDefined I P ρ (.app2 .mul (.pow (.app2 .mul (.var "d") (.var "x")) (.var "m")) binomialOfMonomialPower) ∧ Q ρ)
++    (hv : ∀ ρ, evalWithPowers I P ρ F' = exprValue I P ρ (.app2 .mul (.pow (.app2 .mul (.var "d") (.var "x")) (.var "m")) binomialOfMonomialPower))
++    (hs : ∀ env : String → 𝕜, AllConditionsHold I P env cs → env "n" * env "q" ≠ 0 ∧ ∀ v, Q (Function.update env "x" v) →
++      P.powDefined (env "d" * v) (env "m") → P.powDefined v (env "q") → P.powDefined (env "c" * P.pow v (env "q")) (env "n") → MonomialPowerHasRootAt P env v ∧
++        P.powDefined (env "d" * P.pow (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹) (env "m")) :
++    SubstitutionHoldsForAllExponents I P "x" cs F' (.app2 .mul (.app2 .mul (.app2 .mul (.var "x") (.pow (.app2 .mul (.var "d") (.var "x")) (.var "m")))
++        (.pow (.app2 .mul rootOfMonomialPower (.pow (.app2 .mul (.var "d") rootOfMonomialPower) (.var "m"))) (.int (-1)))) (.var "I1"))
++      [("I1", .app2 .mul (.pow (.app2 .mul (.var "d") (.var "x")) (.var "m")) scaledBinomialOfRoot)] [("I1", rootOfMonomialPower)] := by
++  refine L.substitution_holds_with_locally_constant_factor Q ⟨by decide, by decide⟩ hF' hv fun env hc t hF => ?_
++  obtain ⟨nq0, hs⟩ := hs env hc
++  simp only [binomialOfMonomialPower, scaledBinomialOfRoot, rootOfMonomialPower] at hF ⊢
++  read_rule at hF ⊢
++  have hs : ∀ v, Q (Function.update env "x" v) → P.powDefined (env "d" * v) (env "m") → P.powDefined v (env "q") → P.powDefined (env "c" * P.pow v (env "q")) (env "n") →
++      (P.powDefined (env "c") (env "n") ∧ P.powDefined (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹ ∧
++      P.powDefined (P.pow (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹) (env "n" * env "q") ∧
++      P.pow (P.pow (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹) (env "n" * env "q") =
++        P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) ∧
++      P.powDefined (env "d" * P.pow (P.pow (env "c" * P.pow v (env "q")) (env "n") * (P.pow (env "c") (env "n"))⁻¹) (env "n" * env "q")⁻¹) (env "m") :=
++    fun v hq h0 h1 h2 => ⟨⟨(hs v hq h0 h1 h2).1.1, (hs v hq h0 h1 h2).1.2, (hs v hq h0 h1 h2).1.3, (hs v hq h0 h1 h2).1.4⟩, (hs v hq h0 h1 h2).2⟩
++  generalize env "a" = a, env "b" = b, env "c" = c, env "n" = n, env "p" = p, env "q" = q, env "d" = d, env "m" = m at hF hs nq0 ⊢
++  have hcst : ∀ᶠ v in 𝓝 t, HasDerivAt (fun w => w * P.pow (d * w) m * (P.pow (P.pow (c * P.pow w q) n * (P.pow c n)⁻¹) (n * q)⁻¹ *
++      P.pow (d * P.pow (P.pow (c * P.pow w q) n * (P.pow c n)⁻¹) (n * q)⁻¹) m)⁻¹) 0 v := by
++    filter_upwards [hF] with v ⟨⟨h0, ⟨h1, h2⟩, _⟩, hq⟩
++    obtain ⟨⟨h3, h5, -, -⟩, h8⟩ := hs v hq h0 h1 h2
++    have hd := L.hasStrictDerivAt_root_of_monomial_power nq0 h1 h2 h3 h5
++    have Y0 := L.alg.ne_zero _ _ h5
++    have v0 := L.pow.ne_zero _ _ h1
++    have d0 := left_ne_zero_of_mul (L.pow.ne_zero _ _ h0)
++    have Z0 := L.alg.ne_zero _ _ h8
++    have k1 := ((hasStrictDerivAt_id v).fun_mul (hasStrictDerivAt_powerExtension_comp L.pow ((hasStrictDerivAt_id v).const_mul d) h0)).hasDerivAt
++    have k2 := (hd.fun_mul (hasStrictDerivAt_powerExtension_comp L.pow (hd.const_mul d) h8)).hasDerivAt.inv (mul_ne_zero Y0 Z0)
++    refine (k1.mul k2).congr_deriv ?_
++    simp only [id, Pi.inv_apply]
++    generalize P.pow (d * P.pow (P.pow (c * P.pow v q) n * (P.pow c n)⁻¹) (n * q)⁻¹) m = Z at Z0 ⊢
++    generalize P.pow (P.pow (c * P.pow v q) n * (P.pow c n)⁻¹) (n * q)⁻¹ = Y at Y0 ⊢
++    generalize P.pow (d * v) m = X
++    field_simp
++    ring
++  refine ⟨t * P.pow (d * t) m * (P.pow (P.pow (c * P.pow t q) n * (P.pow c n)⁻¹) (n * q)⁻¹ *
++      P.pow (d * P.pow (P.pow (c * P.pow t q) n * (P.pow c n)⁻¹) (n * q)⁻¹) m)⁻¹, fun v => P.pow (P.pow (c * P.pow v q) n * (P.pow c n)⁻¹) (n * q)⁻¹ * v⁻¹, ?_⟩
++  filter_upwards [hF, eventually_const_of_hasDerivAt_zero hcst] with v ⟨⟨h0, ⟨h1, h2⟩, h4⟩, hq⟩ hC
++  obtain ⟨⟨h3, h5, h6, h7⟩, h8⟩ := hs v hq h0 h1 h2
++  have hd := L.hasStrictDerivAt_root_of_monomial_power nq0 h1 h2 h3 h5
++  have Y0 := L.alg.ne_zero _ _ h5
++  have Z0 := L.alg.ne_zero _ _ h8
++  have v0 := L.pow.ne_zero _ _ h1
++  have C0 := L.alg.ne_zero _ _ h3
++  have e1 : b * P.pow c n * (P.pow (c * P.pow v q) n * (P.pow c n)⁻¹) = b * P.pow (c * P.pow v q) n := by
++    generalize P.pow (c * P.pow v q) n = X
++    field_simp
++  rw [← hC, h7, e1]
++  refine ⟨⟨⟨⟨⟨h1, h2⟩, h3, C0⟩, nq0, .inr h5⟩, hd, mul_ne_zero Y0 (inv_ne_zero v0)⟩,
++    ⟨⟨h0, ⟨⟨⟨⟨h1, h2⟩, h3, C0⟩, nq0, .inr h5⟩, ⟨⟨⟨h1, h2⟩, h3, C0⟩, nq0, .inr h5⟩, h8⟩, mul_ne_zero Y0 Z0⟩, rfl⟩,
++    ⟨h8, ⟨h3, .inr h6⟩, h4⟩, ?_⟩
++  generalize P.pow (d * P.pow (P.pow (c * P.pow v q) n * (P.pow c n)⁻¹) (n * q)⁻¹) m = Z at Z0 ⊢
++  generalize P.pow (P.pow (c * P.pow v q) n * (P.pow c n)⁻¹) (n * q)⁻¹ = Y at Y0 ⊢
++  field_simp
++
++/-- `n q` and `1/(n q)` are integers. -/
++theorem InterpretationLaws.monomialPowerHasRootAt_of_integers (L : InterpretationLaws I P) {env : String → 𝕜} {v : 𝕜} {k l : ℤ} (h2 : P.powDefined (env "c" * P.pow v (env "q")) (env "n"))
++    (h3 : P.powDefined (env "c") (env "n")) (nq0 : env "n" * env "q" ≠ 0) (hk : env "n" * env "q" = k) (hl : (env "n" * env "q")⁻¹ = l) : MonomialPowerHasRootAt P env v := by
++  have u0 := mul_ne_zero (L.alg.ne_zero _ _ h2) (inv_ne_zero (L.alg.ne_zero _ _ h3))
++  have e : l * k = 1 := by
++    have : ((l * k : ℤ) : 𝕜) = 1 := by push_cast; rw [← hk, ← hl, inv_mul_cancel₀ nq0]
++    exact_mod_cast this
++  refine ⟨h3, ?_, ?_, ?_⟩
++  · rw [hl]; exact L.pow.int_defined _ _ u0
++  · rw [hl, hk, L.pow.pow_int]; exact L.pow.int_defined _ _ (zpow_ne_zero _ u0)
++  · rw [hl, hk, L.pow.pow_int, L.pow.pow_int, ← zpow_mul, e, zpow_one]
++
++section Real
++
++variable {E : HeadInterpretation ℝ} {env : String → ℝ} {v : ℝ}
++
++/-- Over ℝ the root is right where `(c x^q)^n/c^n` is positive. -/
++theorem monomialPowerHasRootAt_real (hc : (PowerExtension.realWithHeads E).powDefined (env "c") (env "n")) (nq0 : env "n" * env "q" ≠ 0)
++    (hu : 0 < (env "c" * v ^ env "q") ^ env "n" * (env "c" ^ env "n")⁻¹) : MonomialPowerHasRootAt (PowerExtension.realWithHeads E) env v := by
++  refine ⟨hc, .inl hu, .inl (Real.rpow_pos_of_pos hu _), ?_⟩
++  change (((env "c" * v ^ env "q") ^ env "n" * (env "c" ^ env "n")⁻¹) ^ (env "n" * env "q")⁻¹) ^ (env "n" * env "q") = (env "c" * v ^ env "q") ^ env "n" * (env "c" ^ env "n")⁻¹
++  rw [← Real.rpow_mul hu.le, inv_mul_cancel₀ nq0, Real.rpow_one]
++
++/-- `(c w)^n = c^n w^n` for an integer `n`, and for positive `c` and `w`. -/
++theorem mul_rpow_of_int_or_pos {c w n : ℝ} (h : (∃ k : ℤ, n = k) ∨ 0 < c ∧ 0 < w) : (c * w) ^ n = c ^ n * w ^ n := by
++  rcases h with ⟨k, rfl⟩ | ⟨hc, hw⟩
++  · simp only [Real.rpow_intCast, mul_zpow]
++  · exact Real.mul_rpow hc.le hw.le
++
++/-- `(c x^q)^n/c^n` is positive for `x > 0`. -/
++theorem monomial_power_ratio_pos_of_pos {c n q : ℝ} (hv : 0 < v) (h3 : (PowerExtension.realWithHeads E).powDefined c n) : 0 < (c * v ^ q) ^ n * (c ^ n)⁻¹ := by
++  have w0 : 0 < v ^ q := Real.rpow_pos_of_pos hv _
++  have C0 : c ^ n ≠ 0 := (InterpretationLaws.realWithHeads E).alg.ne_zero _ _ h3
++  rw [mul_rpow_of_int_or_pos (h3.elim (fun h => .inr ⟨h, w0⟩) fun h => .inl h.2), mul_comm (c ^ n), mul_assoc, mul_inv_cancel₀ C0, mul_one]
++  exact Real.rpow_pos_of_pos w0 _
++
++/-- `(c x^q)^n/c^n` is positive wherever it has a value, unless `n` and `q` are integers and `n q` is odd. -/
++theorem monomial_power_ratio_pos {c n q : ℝ} (h1 : (PowerExtension.realWithHeads E).powDefined v q) (h2 : (PowerExtension.realWithHeads E).powDefined (c * v ^ q) n)
++    (h3 : (PowerExtension.realWithHeads E).powDefined c n) (hq : (¬∃ k : ℤ, n = k) ∨ (¬∃ k : ℤ, q = k) ∨ ∃ k : ℤ, n * q * 2⁻¹ = k) :
++    0 < (c * v ^ q) ^ n * (c ^ n)⁻¹ := by
++  by_cases hn : ∃ k : ℤ, n = k
++  · rcases h1 with hv | ⟨v0, j, rfl⟩
++    · exact monomial_power_ratio_pos_of_pos hv h3
++    · obtain ⟨l, hl⟩ := (hq.resolve_left (not_not.2 hn)).resolve_left (not_not.2 ⟨j, rfl⟩)
++      have C0 : c ^ n ≠ 0 := (InterpretationLaws.realWithHeads E).alg.ne_zero _ _ h3
++      rw [mul_rpow_of_int_or_pos (.inl hn), mul_comm (c ^ n), mul_assoc, mul_inv_cancel₀ C0, mul_one]
++      obtain ⟨k, rfl⟩ := hn
++      have e : j * k = 2 * l := by
++        have : ((j * k : ℤ) : ℝ) = 2 * l := by push_cast; rw [← hl]; ring
++        exact_mod_cast this
++      rw [Real.rpow_intCast, Real.rpow_intCast, ← zpow_mul, e, zpow_mul]
++      exact zpow_pos (by positivity) _
++  · have c0 := h3.resolve_right fun h => hn h.2
++    exact mul_pos (Real.rpow_pos_of_pos (h2.resolve_right fun h => hn h.2) _) (inv_pos.2 (Real.rpow_pos_of_pos c0 _))
++
++/-- Over ℝ, no point left out: `n` and `q` are not both integers, or `n q` is even, or `1/(n q)` is an integer. -/
++theorem monomialPowerHasRootAt_real_of_conditions (nq0 : env "n" * env "q" ≠ 0) (h1 : (PowerExtension.realWithHeads E).powDefined v (env "q"))
++    (h2 : (PowerExtension.realWithHeads E).powDefined (env "c" * v ^ env "q") (env "n")) (h3 : (PowerExtension.realWithHeads E).powDefined (env "c") (env "n"))
++    (hq : ((¬∃ k : ℤ, env "n" = k) ∨ ¬∃ k : ℤ, env "q" = k) ∨ (∃ k : ℤ, env "n" * env "q" * 2⁻¹ = k) ∨ ∃ k : ℤ, (env "n" * env "q")⁻¹ = k) :
++    MonomialPowerHasRootAt (PowerExtension.realWithHeads E) env v := by
++  by_cases h : (¬∃ k : ℤ, env "n" = k) ∨ (¬∃ k : ℤ, env "q" = k) ∨ ∃ k : ℤ, env "n" * env "q" * 2⁻¹ = k
++  · exact monomialPowerHasRootAt_real h3 nq0 (monomial_power_ratio_pos h1 h2 h3 h)
++  · push Not at h
++    obtain ⟨⟨i, hi⟩, ⟨j, hj⟩, h⟩ := h
++    obtain ⟨l, hl⟩ := (hq.resolve_left (by push Not; exact ⟨⟨i, hi⟩, j, hj⟩)).resolve_left (by push Not; exact h)
++    exact (InterpretationLaws.realWithHeads E).monomialPowerHasRootAt_of_integers (k := i * j) h2 h3 nq0 (by rw [hi, hj]; push_cast; rfl) hl
++
++/-- `(d y)^m` has a value where `(d x)^m` has one, if `m` is an integer or `d > 0`. -/
++theorem powDefined_mul_root_real {d m y : ℝ} (h0 : (PowerExtension.realWithHeads E).powDefined (d * v) m) (y0 : y ≠ 0) (hy : 0 < v → 0 < y)
++    (hm : (∃ k : ℤ, m = k) ∨ 0 < d) : (PowerExtension.realWithHeads E).powDefined (d * y) m := by
++  have d0 : d ≠ 0 := left_ne_zero_of_mul ((InterpretationLaws.realWithHeads E).pow.ne_zero _ _ h0)
++  by_cases h : ∃ k : ℤ, m = k
++  · exact .inr ⟨mul_ne_zero d0 y0, h⟩
++  · have hd := hm.resolve_left h
++    exact .inl (mul_pos hd (hy ((mul_pos_iff_of_pos_left hd).1 (h0.resolve_right fun h' => h h'.2))))
++
++end Real
++
++/-- `(c x^q)^(1/k)/(c^(1/k) (x^(1/k))^(q - 1))` with `k = Denominator[n]`, which is `x^(1/k)` for `x > 0`. -/
++def rootThroughDenominator : Expr :=
++  .app2 .mul (.pow (.app2 .mul (.var "c") (.pow (.var "x") (.var "q"))) (.app2 .mul (.int 1) (.pow (.head ⟨"rubi1", "Denominator"⟩ (.args [(.var "n")])) (.int (-1)))))
++    (.pow (.app2 .mul (.pow (.var "c") (.app2 .mul (.int 1) (.pow (.head ⟨"rubi1", "Denominator"⟩ (.args [(.var "n")])) (.int (-1)))))
++      (.pow (.pow (.var "x") (.app2 .mul (.int 1) (.pow (.head ⟨"rubi1", "Denominator"⟩ (.args [(.var "n")])) (.int (-1))))) (.app2 .add (.var "q") (.app2 .mul (.int (-1)) (.int 1))))) (.int (-1)))
++
++/-- `(a + b c^n (y^k)^(n q))^p` with `x` for `y`. -/
++def binomialOfPowerOfRoot : Expr :=
++  .pow (.app2 .add (.var "a") (.app2 .mul (.app2 .mul (.var "b") (.pow (.var "c") (.var "n")))
++    (.pow (.pow (.var "x") (.head ⟨"rubi1", "Denominator"⟩ (.args [(.var "n")]))) (.app2 .mul (.var "n") (.var "q"))))) (.var "p")
++
++/-- `k y^(k - 1)` with `x` for `y`. -/
++def derivativeOfPowerOfRoot : Expr := .app2 .mul (.head ⟨"rubi1", "Denominator"⟩ (.args [(.var "n")])) (.pow (.var "x") (.app2 .add (.head ⟨"rubi1", "Denominator"⟩ (.args [(.var "n")])) (.int (-1))))
++
++/-- The substitution `y = x^(1/k)` for `(a + b (c x^q)^n)^p`, wherever the powers of `c x^q` split. -/
++theorem InterpretationLaws.root_through_denominator_substitution (L : InterpretationLaws I P) (hD : DenominatorHeadHasItsMeaning I) {cs : List Condition} {F' : Expr} (Q : (String → 𝕜) → Prop)
++    (hF' : ∀ ρ, DefinedWithPowers I P ρ F' → TermIsDefined I P ρ binomialOfMonomialPower ∧ Q ρ)
++    (hv : ∀ ρ, evalWithPowers I P ρ F' = exprValue I P ρ binomialOfMonomialPower)
++    (hs : ∀ env : String → 𝕜, AllConditionsHold I P env cs → (∃ q₀ : ℚ, env "n" = q₀) ∧ ∀ v, Q (Function.update env "x" v) → P.powDefined v (env "q") →
++      P.powDefined (env "c" * P.pow v (env "q")) (env "n") → PowersOfMonomialSplitAt P (env "c") v (env "q") ∧ ∀ k : ℕ, k ≠ 0 → PowersOfPowerMultiplyAt P v (k : 𝕜)⁻¹) :
++    SubstitutionHoldsForAllExponents I P "x" cs F' (.var "I1") [("I1", .app2 .mul derivativeOfPowerOfRoot binomialOfPowerOfRoot)] [("I1", rootThroughDenominator)] := by
++  refine L.substitution_holds_of_integrand_values fun env hc => ?_
++  have hs := hs env hc
++  have hF1 : ∀ v, TermIsDefined I P (Function.update env "x" v) F' → _ := fun v h => hF' _ ((L.evalWithPowers_eq_exprValue_and_defined_iff _ F').2.2 h)
++  have hv1 : ∀ ρ, exprValue I P ρ F' = _ := fun ρ => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ F').1.symm.trans (hv ρ)
++  have den : ∀ (A : String → 𝕜) (q₀ : ℚ), A "n" = q₀ → _ := fun A q₀ hq => DenominatorHeadHasItsMeaning.evalWithPowers_denominator_eq_den (P := P) hD (A := A) (m := "n") hq
++  simp only [hv1, binomialOfMonomialPower, binomialOfPowerOfRoot, derivativeOfPowerOfRoot, rootThroughDenominator] at hF1 ⊢
++  read_rule at den hF1 ⊢
++  generalize env "a" = a, env "b" = b, env "c" = c, env "n" = n, env "p" = p, env "q" = q at hs hF1 ⊢
++  obtain ⟨⟨q₀, hq⟩, hs⟩ := hs
++  obtain ⟨d1, d2⟩ := den (fun _ => n) q₀ hq
++  have k0 : (q₀.den : 𝕜) ≠ 0 := Nat.cast_ne_zero.2 q₀.den_ne_zero
++  have e1 : (q₀.den : 𝕜) + -1 = ((q₀.den - 1 : ℤ) : 𝕜) := by push_cast; ring
++  simp only [d1, d2, one_mul, mul_one, true_and, e1]
++  generalize hκ : (q₀.den : 𝕜) = κ at k0 ⊢
++  refine ⟨1, fun v => P.pow (c * P.pow v q) κ⁻¹ * (P.pow c κ⁻¹ * P.pow (P.pow v κ⁻¹) (q + -1))⁻¹, fun v => rfl, fun t hF => ?_⟩
++  have hF := hF.mono fun v h => hF1 _ h
++  have key : ∀ v, Q (Function.update env "x" v) → P.powDefined v q → P.powDefined (c * P.pow v q) n → PowersOfMonomialSplitAt P c v q ∧ PowersOfPowerMultiplyAt P v κ⁻¹ ∧
++      P.pow (c * P.pow v q) κ⁻¹ * (P.pow c κ⁻¹ * P.pow (P.pow v κ⁻¹) (q + -1))⁻¹ = P.pow v κ⁻¹ := by
++    intro v hq h1 h2
++    obtain ⟨M, T⟩ := hs v hq h1 h2
++    have T := hκ ▸ T q₀.den q₀.den_ne_zero
++    refine ⟨M, T, ?_⟩
++    rw [M.pow, (T _).2, show q * κ⁻¹ = κ⁻¹ + κ⁻¹ * (q + -1) by ring, (L.alg.add _ _ _ (M.base _) (M.base _)).2]
++    have a1 := L.alg.ne_zero _ _ (M.coeff κ⁻¹)
++    have a2 := L.alg.ne_zero _ _ (M.base (κ⁻¹ * (q + -1)))
++    generalize P.pow c κ⁻¹ = A at a1 ⊢
++    generalize P.pow v (κ⁻¹ * (q + -1)) = B at a2 ⊢
++    field_simp
++  have hN := hF.self_of_nhds
++  obtain ⟨⟨⟨h1, h2⟩, h3⟩, hq⟩ := hN
++  obtain ⟨M, T, e⟩ := key t hq h1 h2
++  have v0 := L.pow.ne_zero _ _ h1
++  have Y0 := L.alg.ne_zero _ _ (M.base κ⁻¹)
++  have hd : HasStrictDerivAt (fun v => P.pow (c * P.pow v q) κ⁻¹ * (P.pow c κ⁻¹ * P.pow (P.pow v κ⁻¹) (q + -1))⁻¹)
++      (κ⁻¹ * P.pow t κ⁻¹ * t⁻¹) t := by
++    refine ((hasStrictDerivAt_powerExtension_comp L.pow (hasStrictDerivAt_id t) (M.base κ⁻¹)).congr_deriv ?_).congr_of_eventuallyEq ?_
++    · simp only [id]; field_simp
++    · filter_upwards [hF] with v hv
++      exact (key v hv.2 hv.1.1.1 hv.1.1.2).2.2.symm
++  have pk : P.pow (P.pow t κ⁻¹) κ = t := by rw [(T _).2, inv_mul_cancel₀ k0]; exact L.pow.pow_one _
++  have pd : P.powDefined (P.pow t κ⁻¹) κ := (T _).1
++  have C0 := L.alg.ne_zero _ _ (M.coeff n)
++  have e2 : b * P.pow c n * P.pow t (n * q) = b * P.pow (c * P.pow t q) n := by rw [M.pow, mul_comm q n]; ring
++  have e3 : κ * P.pow (P.pow t κ⁻¹) ((q₀.den - 1 : ℤ) : 𝕜) * (κ⁻¹ * P.pow t κ⁻¹ * t⁻¹) = 1 := by
++    have : P.pow (P.pow t κ⁻¹) ((q₀.den - 1 : ℤ) : 𝕜) * P.pow t κ⁻¹ = t := by
++      rw [L.pow.pow_int, ← zpow_add_one₀ Y0, sub_add_cancel, ← L.pow.pow_int, Int.cast_natCast, hκ, pk]
++    calc _ = κ * κ⁻¹ * (P.pow (P.pow t κ⁻¹) ((q₀.den - 1 : ℤ) : 𝕜) * P.pow t κ⁻¹) * t⁻¹ := by ring
++      _ = 1 := by rw [this, mul_inv_cancel₀ k0, one_mul, mul_inv_cancel₀ v0]
++  refine ⟨_, ?_, hd, mul_ne_zero (mul_ne_zero (inv_ne_zero k0) Y0) (inv_ne_zero v0), ?_, ?_, fun z => (one_mul z).symm⟩
++  · exact ⟨⟨h1, k0, .inr (M.dom _)⟩, ⟨⟨k0, .inr (M.coeff _)⟩, ⟨k0, .inr (M.base _)⟩, (T _).1⟩, mul_ne_zero (L.alg.ne_zero _ _ (M.coeff _)) (L.alg.ne_zero _ _ (T _).1)⟩
++  · dsimp only
++    rw [e, pk, e2]
++    exact ⟨L.pow.int_defined _ _ Y0, ⟨M.coeff n, pd, .inr (M.base _)⟩, h3⟩
++  · dsimp only
++    rw [e, pk, e2, one_mul]
++    generalize P.pow (a + b * P.pow (c * P.pow t q) n) p = F
++    
++    linear_combination -(F) * e3
++
++/-- The same with a factor `(d x)^m`. -/
++theorem InterpretationLaws.root_through_denominator_substitution_with_factor (L : InterpretationLaws I P) (hD : DenominatorHeadHasItsMeaning I) {cs : List Condition} {F' : Expr} (Q : (String → 𝕜) → Prop)
++    (hF' : ∀ ρ, DefinedWithPowers I P ρ F' → TermIsDefined I P ρ (.app2 .mul (.pow (.app2 .mul (.var "d") (.var "x")) (.var "m")) binomialOfMonomialPower) ∧ Q ρ)
++    (hv : ∀ ρ, evalWithPowers I P ρ F' = exprValue I P ρ (.app2 .mul (.pow (.app2 .mul (.var "d") (.var "x")) (.var "m")) binomialOfMonomialPower))
++    (hs : ∀ env : String → 𝕜, AllConditionsHold I P env cs → (∃ q₀ : ℚ, env "n" = q₀) ∧ ∀ v, Q (Function.update env "x" v) → P.powDefined v (env "q") →
++      P.powDefined (env "c" * P.pow v (env "q")) (env "n") → PowersOfMonomialSplitAt P (env "c") v (env "q") ∧ ∀ k : ℕ, k ≠ 0 → PowersOfPowerMultiplyAt P v (k : 𝕜)⁻¹) :
++    SubstitutionHoldsForAllExponents I P "x" cs F' (.var "I1") [("I1", .app2 .mul derivativeOfPowerOfRoot (.app2 .mul (.pow (.app2 .mul (.var "d") (.pow (.var "x") (.head ⟨"rubi1", "Denominator"⟩ (.args [(.var "n")])))) (.var "m")) binomialOfPowerOfRoot))] [("I1", rootThroughDenominator)] := by
++  refine L.substitution_holds_of_integrand_values fun env hc => ?_
++  have hs := hs env hc
++  have hF1 : ∀ v, TermIsDefined I P (Function.update env "x" v) F' → _ := fun v h => hF' _ ((L.evalWithPowers_eq_exprValue_and_defined_iff _ F').2.2 h)
++  have hv1 : ∀ ρ, exprValue I P ρ F' = _ := fun ρ => (L.evalWithPowers_eq_exprValue_and_defined_iff ρ F').1.symm.trans (hv ρ)
++  have den : ∀ (A : String → 𝕜) (q₀ : ℚ), A "n" = q₀ → _ := fun A q₀ hq => DenominatorHeadHasItsMeaning.evalWithPowers_denominator_eq_den (P := P) hD (A := A) (m := "n") hq
++  simp only [hv1, binomialOfMonomialPower, binomialOfPowerOfRoot, derivativeOfPowerOfRoot, rootThroughDenominator] at hF1 ⊢
++  read_rule at den hF1 ⊢
++  generalize env "a" = a, env "b" = b, env "c" = c, env "n" = n, env "p" = p, env "q" = q, env "d" = d, env "m" = m at hs hF1 ⊢
++  obtain ⟨⟨q₀, hq⟩, hs⟩ := hs
++  obtain ⟨d1, d2⟩ := den (fun _ => n) q₀ hq
++  have k0 : (q₀.den : 𝕜) ≠ 0 := Nat.cast_ne_zero.2 q₀.den_ne_zero
++  have e1 : (q₀.den : 𝕜) + -1 = ((q₀.den - 1 : ℤ) : 𝕜) := by push_cast; ring
++  simp only [d1, d2, one_mul, mul_one, true_and, e1]
++  generalize hκ : (q₀.den : 𝕜) = κ at k0 ⊢
++  refine ⟨1, fun v => P.pow (c * P.pow v q) κ⁻¹ * (P.pow c κ⁻¹ * P.pow (P.pow v κ⁻¹) (q + -1))⁻¹, fun v => rfl, fun t hF => ?_⟩
++  have hF := hF.mono fun v h => hF1 _ h
++  have key : ∀ v, Q (Function.update env "x" v) → P.powDefined v q → P.powDefined (c * P.pow v q) n → PowersOfMonomialSplitAt P c v q ∧ PowersOfPowerMultiplyAt P v κ⁻¹ ∧
++      P.pow (c * P.pow v q) κ⁻¹ * (P.pow c κ⁻¹ * P.pow (P.pow v κ⁻¹) (q + -1))⁻¹ = P.pow v κ⁻¹ := by
++    intro v hq h1 h2
++    obtain ⟨M, T⟩ := hs v hq h1 h2
++    have T := hκ ▸ T q₀.den q₀.den_ne_zero
++    refine ⟨M, T, ?_⟩
++    rw [M.pow, (T _).2, show q * κ⁻¹ = κ⁻¹ + κ⁻¹ * (q + -1) by ring, (L.alg.add _ _ _ (M.base _) (M.base _)).2]
++    have a1 := L.alg.ne_zero _ _ (M.coeff κ⁻¹)
++    have a2 := L.alg.ne_zero _ _ (M.base (κ⁻¹ * (q + -1)))
++    generalize P.pow c κ⁻¹ = A at a1 ⊢
++    generalize P.pow v (κ⁻¹ * (q + -1)) = B at a2 ⊢
++    field_simp
++  have hN := hF.self_of_nhds
++  obtain ⟨⟨h0, ⟨h1, h2⟩, h3⟩, hq⟩ := hN
++  obtain ⟨M, T, e⟩ := key t hq h1 h2
++  have v0 := L.pow.ne_zero _ _ h1
++  have Y0 := L.alg.ne_zero _ _ (M.base κ⁻¹)
++  have hd : HasStrictDerivAt (fun v => P.pow (c * P.pow v q) κ⁻¹ * (P.pow c κ⁻¹ * P.pow (P.pow v κ⁻¹) (q + -1))⁻¹)
++      (κ⁻¹ * P.pow t κ⁻¹ * t⁻¹) t := by
++    refine ((hasStrictDerivAt_powerExtension_comp L.pow (hasStrictDerivAt_id t) (M.base κ⁻¹)).congr_deriv ?_).congr_of_eventuallyEq ?_
++    · simp only [id]; field_simp
++    · filter_upwards [hF] with v hv
++      exact (key v hv.2 hv.1.2.1.1 hv.1.2.1.2).2.2.symm
++  have pk : P.pow (P.pow t κ⁻¹) κ = t := by rw [(T _).2, inv_mul_cancel₀ k0]; exact L.pow.pow_one _
++  have pd : P.powDefined (P.pow t κ⁻¹) κ := (T _).1
++  have C0 := L.alg.ne_zero _ _ (M.coeff n)
++  have e2 : b * P.pow c n * P.pow t (n * q) = b * P.pow (c * P.pow t q) n := by rw [M.pow, mul_comm q n]; ring
++  have e3 : κ * P.pow (P.pow t κ⁻¹) ((q₀.den - 1 : ℤ) : 𝕜) * (κ⁻¹ * P.pow t κ⁻¹ * t⁻¹) = 1 := by
++    have : P.pow (P.pow t κ⁻¹) ((q₀.den - 1 : ℤ) : 𝕜) * P.pow t κ⁻¹ = t := by
++      rw [L.pow.pow_int, ← zpow_add_one₀ Y0, sub_add_cancel, ← L.pow.pow_int, Int.cast_natCast, hκ, pk]
++    calc _ = κ * κ⁻¹ * (P.pow (P.pow t κ⁻¹) ((q₀.den - 1 : ℤ) : 𝕜) * P.pow t κ⁻¹) * t⁻¹ := by ring
++      _ = 1 := by rw [this, mul_inv_cancel₀ k0, one_mul, mul_inv_cancel₀ v0]
++  refine ⟨_, ?_, hd, mul_ne_zero (mul_ne_zero (inv_ne_zero k0) Y0) (inv_ne_zero v0), ?_, ?_, fun z => (one_mul z).symm⟩
++  · exact ⟨⟨h1, k0, .inr (M.dom _)⟩, ⟨⟨k0, .inr (M.coeff _)⟩, ⟨k0, .inr (M.base _)⟩, (T _).1⟩, mul_ne_zero (L.alg.ne_zero _ _ (M.coeff _)) (L.alg.ne_zero _ _ (T _).1)⟩
++  · dsimp only
++    rw [e, pk, e2]
++    exact ⟨L.pow.int_defined _ _ Y0, ⟨pd, h0⟩, ⟨M.coeff n, pd, .inr (M.base _)⟩, h3⟩
++  · dsimp only
++    rw [e, pk, e2, one_mul]
++    generalize P.pow (a + b * P.pow (c * P.pow t q) n) p = F
++    generalize P.pow (d * t) m = G
++    linear_combination -(G * F) * e3
++
++/-- Over ℝ: if `(a + b (c x^q)^n)^p` has a value somewhere, it has one near a point `s > 0`. -/
++theorem exists_pos_of_binomial_of_monomial_power {E : HeadInterpretation ℝ} {a b c n p q t : ℝ} (h3 : (PowerExtension.realWithHeads E).powDefined c n) (q0 : q ≠ 0)
++    (hab : (∃ k : ℤ, p = k) ∨ 0 < a ∨ 0 < b * c ^ n) (h2 : 0 < c * t ^ q ∨ c * t ^ q ≠ 0 ∧ ∃ k : ℤ, n = k)
++    (h4 : 0 < a + b * (c * t ^ q) ^ n ∨ a + b * (c * t ^ q) ^ n ≠ 0 ∧ ∃ k : ℤ, p = k) :
++    ∃ s : ℝ, 0 < s ∧ ∀ᶠ v in 𝓝 s, 0 < v ∧ (PowerExtension.realWithHeads E).powDefined (c * v ^ q) n ∧ (PowerExtension.realWithHeads E).powDefined (a + b * (c * v ^ q) ^ n) p := by
++  have hsplit : ∀ w : ℝ, (∃ k : ℤ, n = k) ∨ 0 < c ∧ 0 < w → a + b * (c * w) ^ n = a + b * c ^ n * (1 * w) ^ n := fun w h => by
++    rw [mul_rpow_of_int_or_pos h, one_mul]; ring
++  have c0 : c ≠ 0 := (InterpretationLaws.realWithHeads E).pow.ne_zero _ _ h3
++  have h5 : (∃ k : ℤ, n = k) ∨ 0 < c ∧ 0 < t ^ q := by
++    by_cases hn : ∃ k : ℤ, n = k
++    · exact .inl hn
++    · have hc := h3.resolve_right fun h => hn h.2
++      exact .inr ⟨hc, (mul_pos_iff_of_pos_left hc).1 (h2.resolve_right fun h => hn h.2)⟩
++  rw [hsplit _ h5] at h4
++  obtain ⟨s, hs, h⟩ := exists_pos_of_binomial_of_monomial (c := 1) one_pos q0 hab
++    (h5.symm.imp (fun h => by simpa using h.2) fun h => ⟨by simpa using right_ne_zero_of_mul (h2.elim ne_of_gt (·.1)), h⟩) h4
++  refine ⟨s, hs, h.mono fun v ⟨v0, hw, h6⟩ => ⟨v0, ?_, ?_⟩⟩
++  · rw [one_mul] at hw
++    exact h3.imp (fun h => mul_pos h hw) fun h => ⟨mul_ne_zero c0 hw.ne', h.2⟩
++  · rw [one_mul] at hw
++    change 0 < _ ∨ _
++    rw [hsplit _ (h3.symm.imp (·.2) fun h => ⟨h, hw⟩)]
++    exact h6
++
++/-- Over ℝ: where `x^q` is positive, so is `x` or `-x`, and `(-x)^q = x^q` in the second case. -/
++theorem exists_sign_of_pow_pos {E : HeadInterpretation ℝ} {q t : ℝ} (h1 : (PowerExtension.realWithHeads E).powDefined t q) (hw : 0 < t ^ q) :
++    ∃ ε : ℝ, ε * ε = 1 ∧ 0 < ε * t ∧ ∀ v : ℝ, (ε * v) ^ q = v ^ q := by
++  rcases h1 with h | ⟨t0, j, rfl⟩
++  · exact ⟨1, by norm_num, by simpa using h, fun v => by rw [one_mul]⟩
++  · rcases t0.lt_or_gt with h | h
++    · have hj : Even j := by
++        by_contra hj
++        rw [Int.not_even_iff_odd] at hj
++        rw [Real.rpow_intCast] at hw
++        exact absurd hw (not_lt.2 (hj.zpow_neg h).le)
++      exact ⟨-1, by norm_num, by linarith, fun v => by rw [neg_one_mul, Real.rpow_intCast, Real.rpow_intCast, hj.neg_zpow]⟩
++    · exact ⟨1, by norm_num, by simpa using h, fun v => by rw [one_mul]⟩
++
++/-- A complex substitution rule with heads and without cuts, for functions with the listed meanings. -/
++theorem substitutionHolds_of_admits_complex {r : CalculusRule} {hs : List HeadSemantics} {E : HeadInterpretation ℂ} (hE : E.Admits HeadSemantics.complex hs)
++    (hr : r.shape = .antiderivSubst ∧ r.excluded = [] ∧ r.offCutComplex = []) (h : r.HoldsForAllExponentsWithHeads hs .complex) :
++    SubstitutionHoldsForAllExponents (FieldInterpretation.complex.withHeadInterpretation E) (PowerExtension.complexWithHeads E)
++      r.x r.conditions r.body r.result r.integrals r.substs := by
++  have h4 := h.2 E hE
++  rw [hr.2.2] at h4
++  simpa only [CalculusRule.HoldsOffBranchCutsWithPowers, CalculusRule.HoldsAwayFromExcludedPointsWithPowers, hr.2.1, CalculusRule.HoldsForIntegrandWithPowers, hr.1] using h4
++
++/-- `x^(1/k)` has no value at `x = -1` for `k = Denominator[1/2]`. -/
++theorem not_definedWithPowers_rootThroughDenominator {E : HeadInterpretation ℂ} (hD : DenominatorHeadHasItsMeaning (FieldInterpretation.complex.withHeadInterpretation E))
++    {A : String → ℂ} (hn : A "n" = ((1 / 2 : ℚ) : ℂ)) (hx : A "x" = -1) :
++    ¬DefinedWithPowers (FieldInterpretation.complex.withHeadInterpretation E) (PowerExtension.complexWithHeads E) A rootThroughDenominator := by
++  have L := InterpretationLaws.complexWithHeads E
++  have d := hD.evalWithPowers_denominator_eq_den (P := PowerExtension.complexWithHeads E) hn
++  rw [(L.evalWithPowers_eq_exprValue_and_defined_iff _ _).2]
++  simp only [rootThroughDenominator]
++  read_rule at d ⊢
++  rw [d.2, hx, show ((1 / 2 : ℚ).den : ℂ) = 2 by norm_num]
++  intro h
++  rcases h.2.1.2.1.2 with h1 | h1
++  · exact absurd h1.1 (by decide)
++  · rw [one_mul] at h1
++    rcases h1 with h1 | ⟨-, k, hk⟩
++    · simp [Complex.mem_slitPlane_iff] at h1
++      linarith
++    · exact two_inv_ne_int k hk
++
++/-- `(x^2)^(1/2)` has no value at `x = i`, with an integer exponent 2. -/
++theorem not_powDefined_sqrt_zpow_I (E : HeadInterpretation ℂ) : ¬(PowerExtension.complexWithHeads E).powDefined (Complex.I ^ (2 : ℤ)) ((2 : ℤ) : ℂ)⁻¹ := by
++  rw [show Complex.I ^ (2 : ℤ) = -1 by simp [zpow_ofNat]]
++  rintro (h | ⟨-, k, hk⟩)
++  · simp [Complex.mem_slitPlane_iff] at h
++    linarith
++  · exact two_inv_ne_int k (by simpa using hk)
++
++/-- `(x^3)^(1/3)` has no real value at `x = -1`. -/
++theorem not_powDefined_cbrt_neg_one (E : HeadInterpretation ℝ) : ¬(PowerExtension.realWithHeads E).powDefined ((-1 : ℝ) ^ (3 : ℤ)) ((3 : ℤ) : ℝ)⁻¹ := by
++  rintro (h | ⟨-, k, hk⟩)
++  · norm_num at h
++  · have h1 : ((3 * k : ℤ) : ℝ) = ((1 : ℤ) : ℝ) := by push_cast; rw [← hk]; norm_num
++    have h2 : 3 * k = 1 := by exact_mod_cast h1
++    omega
++
++end OSR.Toolkit
+diff --git a/data/layout-v2.tsv b/data/layout-v2.tsv
+index 7e5651ed..64cd4896 100644
+--- a/data/layout-v2.tsv
++++ b/data/layout-v2.tsv
+@@ -1600,9 +1600,13 @@ integration.rubi01_01_03_01Rule053BinomialPowerSubstitutionPositiveCoefficientOf
+ integration.rubi01_01_03_01Rule054BinomialPowerSubstitution	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedRules014To055AndUnreleasedRule065AndVersion4_16Rules050To051	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitution	OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitution_holds_real OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitution_holds_complex OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitution_not_holds_real OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitution_not_holds_complex
+ integration.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialBothSigns	OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm	OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm_holds_real OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm_holds_complex OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm_not_holds_real OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex
+ integration.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents	OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents_holds_real OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents_holds_complex OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents_not_holds_real OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionSmallExponents_not_holds_complex
++integration.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable	OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_holds_real OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_holds_complex OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_not_holds_real OSR.Rubi.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable_not_holds_complex
+ integration.rubi01_01_03_01Rule055BinomialPowerSubstitution	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedRules014To055AndUnreleasedRule065AndVersion4_16Rules050To051	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitution	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitution_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitution_holds_complex OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitution_not_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitution_not_holds_complex
+ integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialBothSigns	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm_holds_complex OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm_not_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex
+ integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents_holds_complex OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents_not_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents_not_holds_complex
++integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_holds_complex OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_not_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange_not_holds_complex
++integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_holds_complex OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_not_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable_not_holds_complex
++integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts	OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_holds_complex OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_real OSR.Rubi.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_complex
+ integration.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedRules014To055AndUnreleasedRule065AndVersion4_16Rules050To051	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution	OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution_holds_complex OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution_not_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitution_not_holds_complex
+ integration.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient	OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient_holds_complex OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient_not_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCoefficient_not_holds_complex
+ integration.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRootForEveryExponent	OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase	OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase_holds_complex OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase_not_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveBase_not_holds_complex
+@@ -1612,9 +1616,13 @@ integration.rubi01_01_03_01Version4_16Rule050BinomialPowerSubstitutionPositiveCo
+ integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedRules014To055AndUnreleasedRule065AndVersion4_16Rules050To051	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution_holds_complex OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution_not_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution_not_holds_complex
+ integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialBothSigns	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm_holds_complex OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm_not_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex
+ integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents_holds_complex OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents_not_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents_not_holds_complex
++integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_holds_complex OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_not_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange_not_holds_complex
++integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_holds_complex OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_not_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable_not_holds_complex
++integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts	OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_holds_complex OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_real OSR.Rubi.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts_not_holds_complex
+ integration.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedRules014To055AndUnreleasedRule065AndVersion4_16Rules050To051	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution	OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution_holds_real OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution_holds_complex OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution_not_holds_real OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution_not_holds_complex
+ integration.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialBothSigns	OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm	OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm_holds_real OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm_holds_complex OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm_not_holds_real OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex
+ integration.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents	OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents_holds_real OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents_holds_complex OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents_not_holds_real OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionSmallExponents_not_holds_complex
++integration.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable	OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_holds_real OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_holds_complex OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_not_holds_real OSR.Rubi.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable_not_holds_complex
+ integration.rubi01_01_03_01Rule008OneOverBinomialExpansion	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedRules008To022AndUnreleasedRules067To070	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsRules008To011AndUnreleasedRules067To070OfBinomialByExpansion	OSR.Rubi.rubi01_01_03_01Rule008OneOverBinomialExpansion	OSR.Rubi.rubi01_01_03_01Rule008OneOverBinomialExpansion_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule008OneOverBinomialExpansion_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule008OneOverBinomialExpansion_holds_real OSR.Rubi.rubi01_01_03_01Rule008OneOverBinomialExpansion_holds_complex OSR.Rubi.rubi01_01_03_01Rule008OneOverBinomialExpansion_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule008OneOverBinomialExpansion_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule008OneOverBinomialExpansion_not_holds_real OSR.Rubi.rubi01_01_03_01Rule008OneOverBinomialExpansion_not_holds_complex
+ integration.rubi01_01_03_01Rule009OneOverBinomialExpansion	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedRules008To022AndUnreleasedRules067To070	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsRules008To011AndUnreleasedRules067To070OfBinomialByExpansion	OSR.Rubi.rubi01_01_03_01Rule009OneOverBinomialExpansion	OSR.Rubi.rubi01_01_03_01Rule009OneOverBinomialExpansion_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule009OneOverBinomialExpansion_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule009OneOverBinomialExpansion_holds_real OSR.Rubi.rubi01_01_03_01Rule009OneOverBinomialExpansion_holds_complex OSR.Rubi.rubi01_01_03_01Rule009OneOverBinomialExpansion_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule009OneOverBinomialExpansion_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule009OneOverBinomialExpansion_not_holds_real OSR.Rubi.rubi01_01_03_01Rule009OneOverBinomialExpansion_not_holds_complex
+ integration.rubi01_01_03_01Rule010OneOverBinomialExpansion	1.1.3.1	OSR.Rubi.Chapter01.Section01_01_03_01.StatedRules008To022AndUnreleasedRules067To070	OSR.Rubi.Chapter01.Section01_01_03_01.ProofsRules008To011AndUnreleasedRules067To070OfBinomialByExpansion	OSR.Rubi.rubi01_01_03_01Rule010OneOverBinomialExpansion	OSR.Rubi.rubi01_01_03_01Rule010OneOverBinomialExpansion_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule010OneOverBinomialExpansion_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule010OneOverBinomialExpansion_holds_real OSR.Rubi.rubi01_01_03_01Rule010OneOverBinomialExpansion_holds_complex OSR.Rubi.rubi01_01_03_01Rule010OneOverBinomialExpansion_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_01Rule010OneOverBinomialExpansion_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_01Rule010OneOverBinomialExpansion_not_holds_real OSR.Rubi.rubi01_01_03_01Rule010OneOverBinomialExpansion_not_holds_complex
+@@ -1794,9 +1802,13 @@ integration.rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionPositiveCo
+ integration.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.StatedRules002To112AndUnreleasedRules107To108	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution	OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution_holds_real OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution_holds_complex OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution_not_holds_real OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution_not_holds_complex
+ integration.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialBothSigns	OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm	OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_holds_real OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_holds_complex OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_not_holds_real OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex
+ integration.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents	OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents_holds_real OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents_holds_complex OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents_not_holds_real OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionSmallExponents_not_holds_complex
++integration.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable	OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_real OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_complex OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_real OSR.Rubi.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_complex
+ integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.StatedRules002To112AndUnreleasedRules107To108	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution_holds_complex OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution_not_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution_not_holds_complex
+ integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialBothSigns	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_holds_complex OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_not_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm_not_holds_complex
+ integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.StatedMonomialRoot	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialRoot	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents_holds_complex OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents_not_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents_not_holds_complex
++integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_holds_complex OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_not_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange_not_holds_complex
++integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_holds_complex OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable_not_holds_complex
++integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsMonomialPowerRootForEveryExponent	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts	OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_holds_complex OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_not_holds_real OSR.Rubi.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts_not_holds_complex
+ integration.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.StatedRules002To112AndUnreleasedRules107To108	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsSymbolicExponents	OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution	OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution_holds_real OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution_holds_complex OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution_not_holds_real OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitution_not_holds_complex
+ integration.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.StatedSymbolicExponents	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsSymbolicExponents	OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected	OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected_holds_real OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected_holds_complex OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected_not_holds_real OSR.Rubi.rubi01_01_03_02Rule112LinearPowerTimesPowerOfBinomialInLinearSubstitutionCorrected_not_holds_complex
+ integration.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution	1.1.3.2	OSR.Rubi.Chapter01.Section01_01_03_02.StatedRules002To112AndUnreleasedRules107To108	OSR.Rubi.Chapter01.Section01_01_03_02.ProofsQuotientByRoot	OSR.Rubi.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution	OSR.Rubi.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution_holds_real OSR.Rubi.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution_holds_complex OSR.Rubi.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution_not_holds_real OSR.Rubi.rubi01_01_03_02UnreleasedRule107XPowerTimesBinomialPowerSubstitution_not_holds_complex
+diff --git a/data/rule-notes.tsv b/data/rule-notes.tsv
+index c37466da..03aeea31 100644
+--- a/data/rule-notes.tsv
++++ b/data/rule-notes.tsv
+@@ -18395,11 +18395,23 @@ integration.rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionAbsoluteBa
+ integration.rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts	strengthened: over ℂ, off the cut of c x^q. Integers n are allowed, and n q ∈ ℤ is needed only if 1/q is not a real number from -1 to 1, and likewise m ∈ ℤ. If n is not an integer, nothing is left out, since (c x^q)^n has no value on the cut. For an integer n, y = (c x^q)^(1/q) has no value at a point left out unless 1/q is an integer. The conditions of integration.rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionLargeExponents lose, for example, a = b = c = 1, q = 2, n = 1, p = 1/2, d = 1, m = 0, x = 1. The new conditions are sufficient; they are not known to be necessary. Over ℝ the rule states no cut, and it is refuted at q = 2, n = p = b = 1, c = -1, d = 1, a = 0, m = 0, x = 1: the integrand is -1, and y = (-x^2)^(1/2) has no real value there.
+ integration.rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionPositiveCoefficientOffCut	strengthened: over ℝ, for c > 0, every n and every q ≠ 0, where c x^q > 0; integers n and odd integers q are allowed together. integration.rubi01_01_03_02Rule109XPowerTimesBinomialPowerSubstitutionPositiveCoefficient excludes odd q, because (c x^q)^(1/q) has no value for x < 0 then unless q is 1 or -1; it loses, for example, a = b = c = 1, q = 3, n = 1, p = 1/2, d = 1, m = 0, x = 1. The condition p ∈ ℤ or a > 0 or b > 0 and the condition m ∈ ℤ or d > 0 make sure that the integrand has a value at some x > 0 if it has one anywhere. Over ℂ the rule states no cut, and it is refuted at q = 2, n = p = b = c = 1, d = 1, a = 0, m = 0, x = i: the integrand is -1, and y = (x^2)^(1/2) has no value there.
+ integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionAbsoluteValueForm	corrected: over ℝ for both signs of x and of c. The substitution is y = |x|, c^n is |c|^n, and the sign x/|x| is a factor of the result. The only condition is that n is not an integer. integration.rubi01_01_03_01Rule055BinomialPowerSubstitution itself is as RUBI prints it: it has no value for c < 0, and for x < 0 only for some q.
++integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionWithoutSignChange	strengthened: over ℝ with no point left out, for every n ≠ 0 for which c^n has a value, unless n and q are integers and n q is odd (and not 1 or -1). The conditions of integration.rubi01_01_03_01Rule055BinomialPowerSubstitution are a special case; they lose, for example, a = b = 1, c = -1, q = 1, n = 2, p = 1/2, x = 1. For integers n and q the base of y, (c x^q)^n/c^n, is x^(n q). If n q is even, it is positive, and y is |x|; if n q is odd, it is negative for x < 0, and y has no value there unless n q is 1 or -1. The new conditions are sufficient. They are believed to be exact, apart from parameters for which the integrand has no value at all, but that is not proved in Lean. Over ℂ it is refuted at q = 2, n = p = b = c = 1, the others 0, x = i: the integrand is -1, and y = (x^2)^(1/2) has no value there.
++integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionPositiveVariable	strengthened: over ℝ on x > 0, for every n ≠ 0 and every q ≠ 0 for which c^n has a value. This adds the integers n and q with an odd n q, where y has no value for x < 0. The conditions of integration.rubi01_01_03_01Rule055BinomialPowerSubstitution lose, for example, a = b = c = 1, q = 3, n = 1, p = 1/2, x = 1. The condition p ∈ ℤ or a > 0 or b c^n > 0 makes sure that the integrand has a value at some x > 0 if it has one anywhere. Over ℂ the rule states no cut, and it is refuted at q = 2, n = p = b = c = 1, the others 0, x = i: the integrand is -1, and y = (x^2)^(1/2) has no value there.
++integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionAwayFromBranchCuts	strengthened: over ℂ, off the cut of the base of y, (c x^q)^n/c^n. It holds for every n ≠ 0 and every c for which c^n has a value, if n q is an integer or 1/(n q) is a real number from -1 to 1. integration.rubi01_01_03_01Rule055BinomialPowerSubstitutionSmallExponents leaves no point out, but asks for n ∉ ℤ, c > 0, and q and n q from -1 to 1; it loses, for example, a = b = c = 1, q = 2, n = 1, p = 1/2, x = 1. Where the base of y is on its cut, y has no value unless 1/(n q) is an integer. The new conditions are sufficient; they are not known to be necessary. Over ℝ the rule states no cut, and it is refuted at q = 3, n = p = b = c = 1, the others 0, x = -1: the integrand is -1, and y = (x^3)^(1/3) has no real value there.
+ integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAbsoluteValueForm	corrected: over ℝ for both signs of x and of c. The substitution is y = |x|, c^n is |c|^n, and the sign x/|x| is a factor of the result. The only condition is that n is not an integer. integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution itself is as RUBI prints it: it has no value for c < 0, and for x < 0 only for some q.
++integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionWithoutSignChange	strengthened: over ℝ with no point left out, for every n ≠ 0 for which c^n has a value, unless n and q are integers and n q is odd (and not 1 or -1). The conditions of integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution are a special case; they lose, for example, a = b = 1, c = -1, q = 1, n = 2, p = 1/2, x = 1. For integers n and q the base of y, (c x^q)^n/c^n, is x^(n q). If n q is even, it is positive, and y is |x|; if n q is odd, it is negative for x < 0, and y has no value there unless n q is 1 or -1. The new conditions are sufficient. They are believed to be exact, apart from parameters for which the integrand has no value at all, but that is not proved in Lean. Over ℂ it is refuted at q = 2, n = p = b = c = 1, the others 0, x = i: the integrand is -1, and y = (x^2)^(1/2) has no value there.
++integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionPositiveVariable	strengthened: over ℝ on x > 0, for every n ≠ 0 and every q ≠ 0 for which c^n has a value. This adds the integers n and q with an odd n q, where y has no value for x < 0. The conditions of integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitution lose, for example, a = b = c = 1, q = 3, n = 1, p = 1/2, x = 1. The condition p ∈ ℤ or a > 0 or b c^n > 0 makes sure that the integrand has a value at some x > 0 if it has one anywhere. Over ℂ the rule states no cut, and it is refuted at q = 2, n = p = b = c = 1, the others 0, x = i: the integrand is -1, and y = (x^2)^(1/2) has no value there.
++integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionAwayFromBranchCuts	strengthened: over ℂ, off the cut of the base of y, (c x^q)^n/c^n. It holds for every n ≠ 0 and every c for which c^n has a value, if n q is an integer or 1/(n q) is a real number from -1 to 1. integration.rubi01_01_03_01Version4_16Rule051BinomialPowerSubstitutionSmallExponents leaves no point out, but asks for n ∉ ℤ, c > 0, and q and n q from -1 to 1; it loses, for example, a = b = c = 1, q = 2, n = 1, p = 1/2, x = 1. Where the base of y is on its cut, y has no value unless 1/(n q) is an integer. The new conditions are sufficient; they are not known to be necessary. Over ℝ the rule states no cut, and it is refuted at q = 3, n = p = b = c = 1, the others 0, x = -1: the integrand is -1, and y = (x^3)^(1/3) has no real value there.
+ integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm	corrected: over ℝ for both signs of x and of c. The substitution is y = |x|, c^n is |c|^n, and the sign x/|x| is a factor of the result, with (d x)^m/|d x|^m. The only condition is that n is not an integer. integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution itself is as RUBI prints it: it has no value for c < 0, and for x < 0 only for some q.
++integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionWithoutSignChange	strengthened: over ℝ with no point left out, for every n ≠ 0 for which c^n has a value, unless n and q are integers and n q is odd (and not 1 or -1). The conditions of integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution are a special case; they lose, for example, a = b = 1, c = -1, q = 1, n = 2, p = 1/2, d = 1, m = 0, x = 1. For integers n and q the base of y, (c x^q)^n/c^n, is x^(n q). If n q is even, it is positive, and y is |x|; if n q is odd, it is negative for x < 0, and y has no value there unless n q is 1 or -1. The new conditions are sufficient. They are not necessary: for n q = 1, y is x, and d < 0 with m ∉ ℤ would be fine, too. Over ℂ it is refuted at q = 2, n = p = b = c = 1, d = 1, the others 0, x = i: the integrand is -1, and y = (x^2)^(1/2) has no value there.
++integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionPositiveVariable	strengthened: over ℝ on x > 0, for every n ≠ 0 and every q ≠ 0 for which c^n has a value. This adds the integers n and q with an odd n q, where y has no value for x < 0. The conditions of integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitution lose, for example, a = b = c = 1, q = 3, n = 1, p = 1/2, d = 1, m = 0, x = 1. The condition p ∈ ℤ or a > 0 or b c^n > 0 and the condition m ∈ ℤ or d > 0 make sure that the integrand has a value at some x > 0 if it has one anywhere. Over ℂ the rule states no cut, and it is refuted at q = 2, n = p = b = c = 1, d = 1, the others 0, x = i: the integrand is -1, and y = (x^2)^(1/2) has no value there.
++integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionAwayFromBranchCuts	strengthened: over ℂ, off the cut of the base of y, (c x^q)^n/c^n, and of d y, so that (d y)^m has a value. It holds for every n ≠ 0 and every c for which c^n has a value, if n q is an integer or 1/(n q) is a real number from -1 to 1. integration.rubi01_01_03_02Rule111XPowerTimesBinomialPowerSubstitutionSmallExponents leaves no point out, but asks for n ∉ ℤ, c > 0, and q and n q from -1 to 1; it loses, for example, a = b = c = 1, q = 2, n = 1, p = 1/2, d = 1, m = 0, x = 1. Where the base of y is on its cut, y has no value unless 1/(n q) is an integer. The new conditions are sufficient; they are not known to be necessary. Over ℝ the rule states no cut, and it is refuted at q = 3, n = p = b = c = 1, d = 1, the others 0, x = -1: the integrand is -1, and y = (x^3)^(1/3) has no real value there.
+ integration.rubi01_01_03_01Rule054BinomialPowerSubstitutionAbsoluteValueForm	corrected: over ℝ for both signs of x and of c. The substitution is y = |x|^(1/k), c^n is |c|^n, and the sign x/|x| is a factor of the result. The only condition is that n is a fraction. integration.rubi01_01_03_01Rule054BinomialPowerSubstitution itself is as RUBI prints it: it has no value for c < 0, and for x < 0 only for some q.
++integration.rubi01_01_03_01Rule054BinomialPowerSubstitutionPositiveVariable	strengthened: over ℝ on x > 0, for every q. integration.rubi01_01_03_01Rule054BinomialPowerSubstitution excludes even q, because the integrand also has a value for x < 0 then, where x^(1/k) has none; it loses, for example, a = b = c = 1, q = 2, n = 1/2, p = 1, x = 1. For the other q nothing is left out, because c x^q is positive only for x > 0. Over ℂ the rule states no cut, and it is refuted at q = 2, n = 1/2, p = b = c = 1, the others 0, x = -1: the integrand is 1, and x^(1/2) has no value there.
+ integration.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionAbsoluteValueForm	corrected: over ℝ for both signs of x and of c. The substitution is y = |x|^(1/k), c^n is |c|^n, and the sign x/|x| is a factor of the result. The only condition is that n is a fraction. integration.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution itself is as RUBI prints it: it has no value for c < 0, and for x < 0 only for some q.
++integration.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitutionPositiveVariable	strengthened: over ℝ on x > 0, for every q. integration.rubi01_01_03_01UnreleasedRule065BinomialPowerSubstitution excludes even q, because the integrand also has a value for x < 0 then, where x^(1/k) has none; it loses, for example, a = b = c = 1, q = 2, n = 1/2, p = 1, x = 1. For the other q nothing is left out, because c x^q is positive only for x > 0. Over ℂ the rule states no cut, and it is refuted at q = 2, n = 1/2, p = b = c = 1, the others 0, x = -1: the integrand is 1, and x^(1/2) has no value there.
+ integration.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionAbsoluteValueForm	corrected: over ℝ for both signs of x and of c. The substitution is y = |x|^(1/k), c^n is |c|^n, and the sign x/|x| is a factor of the result, with (d x)^m/|d x|^m. The only condition is that n is a fraction. integration.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution itself is as RUBI prints it: it has no value for c < 0, and for x < 0 only for some q.
++integration.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitutionPositiveVariable	strengthened: over ℝ on x > 0, for every q. integration.rubi01_01_03_02Rule110XPowerTimesBinomialPowerSubstitution excludes even q, because the integrand also has a value for x < 0 then, where x^(1/k) has none; it loses, for example, a = b = c = 1, q = 2, n = 1/2, p = 1, d = 1, m = 0, x = 1. For the other q nothing is left out, because c x^q is positive only for x > 0. The condition m ∈ ℤ or d > 0 makes sure that the integrand has a value at some x > 0 if it has one anywhere. Over ℂ the rule states no cut, and it is refuted at q = 2, n = 1/2, p = b = c = 1, d = 1, the others 0, x = -1: the integrand is 1, and x^(1/2) has no value there.
+ integration.rubi01_01_03_08Rule023XPowerTimesPolynomialTimesBinomialPowerSubstitutionCorrected	corrected: with |1/x| in the symbolic power in front of the new integral, and with |x|^m x^(q + 2), x the new variable and q the degree of Pq, in place of x^(m + q + 2) in the new integrand. integration.rubi01_01_03_08Rule023XPowerTimesPolynomialTimesBinomialPowerSubstitution itself is as RUBI prints it: where x < 0 and m is not an integer, the integrand can have a value, but over ℝ the printed result has none.
+ integration.rubi01_02_03_06Rule017XPowerTimesPolynomialTimesTrinomialPowerSubstitutionCorrected	corrected: with |1/x| in the symbolic power in front of the new integral, and with |x|^m x^(q + 2), x the new variable and q the degree of Pq, in place of x^(m + q + 2) in the new integrand. integration.rubi01_02_03_06Rule017XPowerTimesPolynomialTimesTrinomialPowerSubstitution itself is as RUBI prints it: where x < 0 and m is not an integer, the integrand can have a value, but over ℝ the printed result has none.
+ integration.rubi01_03_01Rule007PolynomialPowerRewritingCorrected	corrected: for ℝ, absolute values of the bases of the new powers, in the result and in the remaining integral. Those powers have no real value where c + d x or b + d x^2 is negative and the exponent is not an integer, although the integrand can have one there. With the absolute values the formula holds wherever the integrand has a value.

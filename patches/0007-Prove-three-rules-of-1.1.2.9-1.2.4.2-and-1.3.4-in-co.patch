@@ -1,0 +1,849 @@
+From 251ef01f4c47a0931eff13673e4bf906b976017a Mon Sep 17 00:00:00 2001
+From: dtj2000 <15114959+dtj2000@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 04:28:05 -0600
+Subject: [PATCH 07/22] Prove three rules of 1.1.2.9, 1.2.4.2 and 1.3.4 in
+ corrected form
+
+Over the real numbers: 1.1.2.9 #94 with a constant factor before EllipticPi,
+and 1.3.4 #12 with a real logarithm. Over the complex numbers: 1.3.4 #12 off
+its branch cuts. Over both: 1.2.4.2 #7 with the condition q = n - 1. The
+printed rules are refuted there.
+---
+ .../ProofsRule094EllipticPiOverR.lean         | 118 ++++++++
+ .../ProofsRule007ConsecutiveExponents.lean    | 146 ++++++++++
+ .../ProofsQuarticTrinomialSquareRoot.lean     | 262 ++++++++++++++++++
+ OSR/Toolkit/QuarticTrinomialSquareRoot.lean   | 210 ++++++++++++++
+ data/layout-v2.tsv                            |  10 +-
+ data/rule-notes.tsv                           |   6 +-
+ 6 files changed, 748 insertions(+), 4 deletions(-)
+ create mode 100644 OSR/Rubi/Chapter01/Section01_01_02_09/ProofsRule094EllipticPiOverR.lean
+ create mode 100644 OSR/Rubi/Chapter01/Section01_02_04_02/ProofsRule007ConsecutiveExponents.lean
+ create mode 100644 OSR/Rubi/Chapter01/Section01_03_04/ProofsQuarticTrinomialSquareRoot.lean
+ create mode 100644 OSR/Toolkit/QuarticTrinomialSquareRoot.lean
+
+diff --git a/OSR/Rubi/Chapter01/Section01_01_02_09/ProofsRule094EllipticPiOverR.lean b/OSR/Rubi/Chapter01/Section01_01_02_09/ProofsRule094EllipticPiOverR.lean
+new file mode 100644
+index 00000000..0f070c94
+--- /dev/null
++++ b/OSR/Rubi/Chapter01/Section01_01_02_09/ProofsRule094EllipticPiOverR.lean
+@@ -0,0 +1,118 @@
++module
++
++public import OSR.Rubi.Chapter01.Section01_01_02_09.StatedRule094
++import Mathlib.Tactic.NormNum.RealSqrt
++import OSR.FractionalPower.WithExt
++import OSR.Rubi.Chapter01.Section01_01_02_09.ProofsRule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm -- shake: keep (proof discovery)
++import OSR.Toolkit.EllipticPi
++import OSR.Toolkit.EllipticPiLinearRatio
++import OSR.Toolkit.EllipticReal
++import OSR.Toolkit.EllipticRoot
++import OSR.Toolkit.RealRootSigns
++
++/-!
++# `√(d + e x)/(√(f + g x) √(a + c x²))` over ℝ
++
++The closed form with an elliptic integral of the third kind holds with a constant factor for the signs of the coefficients that keep the
++amplitude real. The printed result takes the square root of a linear function that is negative there.
++-/
++
++@[expose] public section
++noncomputable section
++
++namespace OSR.Rubi
++
++open OSR.Calculus OSR.Toolkit OSR.FractionalPower Filter Topology
++
++/-- RUBI 1.1.2.9 #94 with a constant factor in place of the quotient of four roots, for the signs of the coefficients with which the elliptic
++integral has a value wherever the integrand has one. -/
++def rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected : CalculusRule := { rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm with
++  id := rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm.id ++ "ConstantFactorCorrected"
++  result := (.app2 .mul (.app2 .mul (.app2 .mul (.app2 .mul (.int (-4)) (.var "c")) (.app2 .add (.app2 .mul (.var "e") (.var "f")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "d") (.var "g"))))) (.pow (.app2 .mul (.var "g") (.app2 .root (.app2 .mul (.app2 .mul (.var "c") (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "d")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "e") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2)))))) (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "f")) (.app2 .mul (.var "g") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2))))) (.int 2))) (.int (-1)))) (.head ⟨"rubi1", "EllipticPi"⟩ (.args [(.app2 .mul (.app2 .mul (.var "e") (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "f")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "g") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2)))))) (.pow (.app2 .mul (.var "g") (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "d")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "e") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2)))))) (.int (-1)))), (.app1 .arcsin (.app2 .mul (.app2 .mul (.app2 .root (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "d")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "e") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2))))) (.int 2)) (.app2 .root (.app2 .add (.var "f") (.app2 .mul (.var "g") (.var "x"))) (.int 2))) (.pow (.app2 .mul (.app2 .root (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "f")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "g") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2))))) (.int 2)) (.app2 .root (.app2 .add (.var "d") (.app2 .mul (.var "e") (.var "x"))) (.int 2))) (.int (-1))))), (.app2 .mul (.app2 .mul (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "d")) (.app2 .mul (.var "e") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2)))) (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "f")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "g") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2)))))) (.pow (.app2 .mul (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "f")) (.app2 .mul (.var "g") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2)))) (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "d")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "e") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2)))))) (.int (-1))))])))
++  conditions := rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm.conditions ++ [.gt (.int 0) (.app2 .mul (.var "c") (.app2 .add (.app2 .mul (.var "e") (.var "f")) (.app2 .mul (.int (-1)) (.app2 .mul (.var "d") (.var "g"))))),
++    .gt (.app2 .mul (.var "c") (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "f")) (.app2 .mul (.var "g") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2))))) (.int 0),
++    .gt (.int 0) (.app2 .add (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.var "d")) (.app2 .mul (.var "e") (.app2 .root (.app2 .mul (.app2 .mul (.int (-4)) (.var "a")) (.var "c")) (.int 2))))]
++  description := "RUBI 1.1.2.9 #94, with a constant factor and the signs of the coefficients that make the elliptic integral real" }
++
++/-- The heads `rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected` uses, with their registered meanings. -/
++def rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected.heads : List HeadSemantics := [OSR.Heads.ellipticPi]
++
++/-- Instance: `a = -1`, `c = d = g = 1`, `e = -2`, `f = 2`, at `x = -3/2`. -/
++theorem rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected_holds_real :
++    CalculusRule.HoldsForAllExponentsWithHeads rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected.heads rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected .real := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected.heads, Heads.ellipticPi], fun E hE env hcs t hF => ?_⟩
++  have K := PowerDerivativeLaws.realWithHeads E
++  have hvPi : ∀ n φ m, E.head ⟨"rubi1", "EllipticPi"⟩ [n, φ, m] = Heads.realEllipticPi n φ m :=
++    fun n φ m => (ReadsPi.real hE n φ m).1
++  have hdPi : ∀ n φ m, E.headDefined ⟨"rubi1", "EllipticPi"⟩ [n, φ, m] ↔
++    Heads.RealEllipticPiDomain n φ m := fun n φ m => (ReadsPi.real hE n φ m).2
++  simp [rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected, rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm, ConditionHoldsWithPowers, DefinedWithPowers, DefinedArgumentsWithPowers, evalWithPowers, evalArgumentsWithPowers, hvPi, hdPi, K.pow_two,
++    K.pow_neg_one, FieldInterpretation.withHeadInterpretation, FieldInterpretation.real, intValue?_two_real, intValue?_neg_one_real] at hcs hF ⊢
++  generalize env "a" = a, env "c" = c, env "d" = d, env "e" = e, env "f" = f, env "g" = g at *
++  simp only [← mul_inv_rev] at hF ⊢
++  simp only [← sub_eq_add_neg, ← div_eq_mul_inv] at hcs hF ⊢
++  obtain ⟨e0, g0, -, c0, hD, ⟨-, hY⟩, ⟨-, hX⟩, -, -, hE0, ⟨-, hY1⟩, -, hX1⟩ := hcs
++  have hq : √(-(4 * a * c)) ^ 2 = 0 ^ 2 - 4 * a * c := by rw [Real.sq_sqrt (by linarith)]; ring
++  have q0 := Real.sqrt_nonneg (-(4 * a * c))
++  generalize √(-(4 * a * c)) = q at *
++  have hX := Real.sqrt_ne_zero'.1 hX
++  have hY := Real.sqrt_ne_zero'.1 hY
++  have h : ∀ᶠ v in 𝓝 t, 0 < d + e * v ∧ 0 < f + g * v ∧ 0 < a + c * v ^ 2 := by
++    filter_upwards [hF.1.eventually_nhds, hF.2.2] with v h1 h2
++    have := ne_zero_of_or_pow_neg_one_defined_real h2 fun h => mul_ne_zero h.1 h.2
++    exact ⟨linear_pos_of_near (.inr e0) h1, pos_of_sqrt_ne (left_ne_zero_of_mul this), pos_of_sqrt_ne (right_ne_zero_of_mul this)⟩
++  have w0 : 0 < c * (2 * c * d - e * q) * (2 * c * f + g * q) := by nlinarith [mul_pos hX hY1]
++  have Y0 : 2 * c * f + g * q ≠ 0 := right_ne_zero_of_mul hY1.ne'
++  have H := fun v => hasDerivAt_ellipticPi_arcsin_linear_ratio (a := a) (b := 0) (c := c) (d := d) (e := e) (f := f) (g := g) (t := v) hq q0 g0
++  simp only [zero_add, zero_sub, zero_mul, add_zero, mul_neg, sub_neg_eq_add] at H
++  have dom := h.mono fun v hv => And.intro hv (H v hX hY hX1 hY1 hE0 hv.1 hv.2.1 hv.2.2)
++  have hz : ∀ v, -1 ≤ √(2 * c * d - e * q) * √(f + g * v) / (√(2 * c * f - g * q) * √(d + e * v)) := fun v =>
++    neg_one_lt_zero.le.trans (by positivity)
++  refine ⟨?_, ?_⟩
++  · repeat' apply And.intro
++    all_goals with_reducible first
++      | exact hD
++      | exact w0.le
++      | exact .inl ⟨g0, (Real.sqrt_pos.2 w0).ne'⟩
++      | exact .inl ⟨g0, hX.ne'⟩
++      | exact .inl ⟨Y0, hX.ne'⟩
++      | exact (sub_pos.1 hX).le
++      | exact (sub_pos.1 hY).le
++      | exact dom.mono fun v h => h.1.1.le
++      | exact dom.mono fun v h => h.1.2.1.le
++      | exact dom.mono fun v h => .inl ⟨(Real.sqrt_pos.2 hY).ne', (Real.sqrt_pos.2 h.1.1).ne'⟩
++      | exact dom.mono fun v h => h.2.2.2
++      | exact .of_forall hz
++      | exact dom.mono fun v h => h.2.1
++  · refine (dom.self_of_nhds.2.2.1.congr_of_eventuallyEq (.of_forall fun v => ?_)).congr_deriv (div_eq_mul_inv _ _).symm
++    dsimp only
++    ring
++
++/-- The sample `a = e = g = -1`, `f = 2`, and 1 for the other coefficients. -/
++def ellipticPiQuadraticBinomialSample : String → ℝ := fun s => if s = "a" then -1 else if s = "e" then -1 else if s = "f" then 2 else if s = "g" then -1 else 1
++
++/-- The printed rule fails over ℝ at `a = e = g = -1`, `c = d = 1`, `f = 2` and `x = -2`: the integrand is defined there, and the
++printed result takes the square root of `2 c x - √(-4 a c) = -6`. -/
++theorem rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_not_holds_real : ¬CalculusRule.HoldsForAllExponentsWithHeads rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm.heads rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm .real := by
++  intro h
++  obtain ⟨E, hE⟩ := exists_admits_of_allHeadsHaveMeaning _ _ h.1
++  have K := PowerDerivativeLaws.realWithHeads E
++  have hc : ∀ c ∈ rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm.conditions, ConditionHoldsWithPowers (FieldInterpretation.real.withHeadInterpretation E)
++      (PowerExtension.realWithHeads E) ellipticPiQuadraticBinomialSample c := by
++    norm_num [rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm, ellipticPiQuadraticBinomialSample, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, FieldInterpretation.real,
++      FieldInterpretation.withHeadInterpretation, K.pow_two, K.pow_neg_one, intValue?_two_real, intValue?_neg_one_real]
++  have hF : ∀ᶠ v in 𝓝 (-2 : ℝ), DefinedWithPowers (FieldInterpretation.real.withHeadInterpretation E)
++      (PowerExtension.realWithHeads E) (Function.update ellipticPiQuadraticBinomialSample "x" v) rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm.body := by
++    filter_upwards [Iio_mem_nhds (show (-2 : ℝ) < -1 by norm_num)] with x hx
++    have hx : x < -1 := hx
++    have h1 : 0 < 1 + -x := by linarith
++    have h2 : 0 < 2 + -x := by linarith
++    have h3 : 0 < -1 + x ^ 2 := by nlinarith
++    norm_num [rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm, ellipticPiQuadraticBinomialSample, DefinedWithPowers, evalWithPowers, FieldInterpretation.real, FieldInterpretation.withHeadInterpretation,
++      K.pow_two, intValue?_neg_one_real, intValue?_two_real, h1.le, h2.le, h3.le, (Real.sqrt_pos.2 h2).ne', (Real.sqrt_pos.2 h3).ne']
++  have bad := (h.2 E hE ellipticPiQuadraticBinomialSample hc (-2) hF).1.self_of_nhds
++  norm_num [rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm, ellipticPiQuadraticBinomialSample, DefinedWithPowers, DefinedArgumentsWithPowers, evalWithPowers, evalArgumentsWithPowers,
++    FieldInterpretation.real, FieldInterpretation.withHeadInterpretation,
++    K.pow_neg_one, K.pow_two, intValue?_neg_one_real, intValue?_two_real] at bad
++
++end OSR.Rubi
+diff --git a/OSR/Rubi/Chapter01/Section01_02_04_02/ProofsRule007ConsecutiveExponents.lean b/OSR/Rubi/Chapter01/Section01_02_04_02/ProofsRule007ConsecutiveExponents.lean
+new file mode 100644
+index 00000000..58b1d059
+--- /dev/null
++++ b/OSR/Rubi/Chapter01/Section01_02_04_02/ProofsRule007ConsecutiveExponents.lean
+@@ -0,0 +1,146 @@
++module
++
++public import OSR.Rubi.Chapter01.Section01_02_04_02.StatedRules001To021
++public import OSR.Toolkit.LinearCombination
++import Mathlib.Data.String.Basic
++import Mathlib.Tactic.Linter.Style
++import OSR.Rubi.Chapter01.Section01_02_04_02.ProofsRules001To021OfXPowerAndPowerOfXPowerSumByReduction -- shake: keep (proof discovery)
++
++/-!
++# `x^m (a x^q + b x^n + c x^r)^p` for `q = n - 1` and `r = n + 1`
++
++The reduction with `m + p (n - 1) = 1` holds for the exponents `n - 1`, `n` and `n + 1`, which its result has. The printed rule admits every
++`q < n` with `r = 2 n - q`.
++-/
++
++@[expose] public section
++noncomputable section
++
++namespace OSR.Rubi
++
++open OSR.Calculus OSR.Toolkit OSR.FractionalPower Filter Topology
++
++/-- RUBI 1.2.4.2 #7 for the exponents `q = n - 1`, `n` and `n + 1`. -/
++def rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate : CalculusRule := { rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction with
++  id := rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction.id ++ "ConsecutiveExponentsNondegenerate"
++  conditions := rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction.conditions ++ [.eq (.var "q") (.app2 .add (.var "n") (.app2 .mul (.int (-1)) (.int 1)))]
++  description := "RUBI 1.2.4.2 #7, with the condition q = n - 1" }
++
++/-- The rule with `q = n - 1` in any field with laws of interpretation. Instance: `a = b = c = 1`, `n = 2`, `q = 1`, `r = 3`, `m = p = 1/2`, at `x = 1`. -/
++theorem rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_holds_of_laws {𝕜 : Type} [NontriviallyNormedField 𝕜] [CharZero 𝕜] {I : FieldInterpretation 𝕜} {P : PowerExtension I}
++    (L : InterpretationLaws I P) :
++    ReductionHoldsForAllExponents I P "x" rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate.conditions rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate.body rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate.result rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate.integrals := by
++  refine L.reduction_holds (derivative% rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate) rfl (by decide) fun env hc x hF => ?_
++  simp only [rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate, rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction, List.cons_append, List.nil_append, AllConditionsHold, ConditionHolds, AllIntegrandsDefined, TermIsDefined, exprValue, assignmentWithIntegrals,
++    Expr.closed, String.reduceEq, ne_eq, not_false_eq_true, Function.update_of_ne,
++    Function.update_self, ite_true, ite_false, true_and, and_true, Bool.and_false,
++    Bool.and_true, Bool.false_eq_true, false_and, false_or, Int.reduceNeg, Int.reduceLT,
++    forall_const, zpow_neg, zpow_ofNat, pow_one, Int.cast_neg, Int.cast_one,
++    Int.cast_ofNat, Int.cast_zero, IsEmpty.forall_iff,
++    IsDifferentiableTerm] at hc hF ⊢
++  generalize env "m" = m, env "a" = a, env "q" = q, env "b" = b, env "n" = n, env "c" = c, env "r" = r, env "p" = p at *
++  obtain ⟨hr, -, hp, -, -, -, -, -, -, hm, -, -, -, -, c0, -, rfl⟩ := hc
++  obtain rfl : r = n + 1 := by linear_combination hr
++  have p1 : p + 1 ≠ 0 := fun h => hp ⟨-1, by push_cast; linear_combination h⟩
++  obtain ⟨H4, ⟨⟨-, H6⟩, -⟩, H8⟩ := hF
++  have hp1 := L.shift (v := x) (e := n + -1 * 1) (r := P.pow x n * x⁻¹) 1 (-1) H6 rfl (by push_cast; ring) (by simp only [zpow_neg, zpow_ofNat, pow_one])
++  have hp2 := L.shift (v := x) (e := n + 1) (r := P.pow x n * x) 1 1 H6 rfl (by push_cast; ring) (by simp only [zpow_ofNat, pow_one])
++  have hp3 := L.shift (v := x) (e := m + -1 * 1) (r := P.pow x m * x⁻¹) 1 (-1) H4 rfl (by push_cast; ring) (by simp only [zpow_neg, zpow_ofNat, pow_one])
++  have hp4 := L.pow_eq_of_two_exponent_integer_shift (v := x) (e := m + -1 * n) (r := P.pow x m * (P.pow x n)⁻¹) 1 (-1) 0 H4 H6
++      rfl (by push_cast; ring) (by simp only [zpow_neg, zpow_ofNat, pow_zero, pow_one, mul_one])
++  have hp5 := L.pow_eq_of_two_exponent_integer_shift (v := x) (e := m + -1 * n + -1) (r := P.pow x m * (P.pow x n)⁻¹ * x⁻¹) 1 (-1) (-1) H4 H6
++      rfl (by push_cast; ring) (by simp only [zpow_neg, zpow_ofNat, pow_one])
++  have hp6 := L.shift (v := x) (e := n + -1 * 1 + -1) (r := P.pow x n * (x ^ 2)⁻¹) 1 (-2) H6 rfl (by push_cast; ring) (by simp only [zpow_neg, zpow_ofNat, pow_one])
++  have hp7 := L.shift (v := x) (e := n + -1) (r := P.pow x n * x⁻¹) 1 (-1) H6 rfl (by push_cast; ring) (by simp only [zpow_neg, zpow_ofNat, pow_one])
++  have hp8 := L.shift (v := x) (e := n + 1 + -1) (r := P.pow x n) 1 0 H6 rfl (by push_cast; ring) (by simp only [zpow_ofNat, pow_zero, pow_one, mul_one])
++  simp only [hp1.2, hp2.2, hp3.2, hp4.2, hp5.2, hp6.2, hp7.2, hp8.2] at H8 ⊢
++  have hp9 := L.shift (v := a * (P.pow x n * x⁻¹) + b * P.pow x n + c * (P.pow x n * x)) (e := p + 1)
++      (r := P.pow (a * (P.pow x n * x⁻¹) + b * P.pow x n + c * (P.pow x n * x)) p * (a * (P.pow x n * x⁻¹) + b * P.pow x n + c * (P.pow x n * x))) 1 1 H8 rfl
++      (by push_cast; ring) (by simp only [zpow_ofNat, pow_one])
++  have hp10 := L.shift (v := a * (P.pow x n * x⁻¹) + b * P.pow x n + c * (P.pow x n * x)) (e := p + 1 + -1)
++      (r := P.pow (a * (P.pow x n * x⁻¹) + b * P.pow x n + c * (P.pow x n * x)) p) 1 0 H8 rfl (by push_cast; ring) (by simp only [zpow_ofNat, pow_zero, pow_one, mul_one])
++  simp only [hp9.2, hp10.2]
++  refine ⟨⟨hp3.1, ⟨⟨hp1.1, H6⟩, hp2.1⟩, H8⟩, ⟨⟨⟨hp4.1, ⟨⟨hp1.1, H6⟩, hp2.1⟩, hp9.1⟩, mul_ne_zero (mul_ne_zero two_ne_zero c0) p1⟩, mul_ne_zero two_ne_zero c0⟩, ?_⟩
++  have hX : P.pow x n ≠ 0 := L.pow_ne H6
++  have hx : x ≠ 0 := L.pow.ne_zero _ _ H6
++  generalize P.pow x n = X at *
++  generalize P.pow x m = M at *
++  generalize P.pow (a * (X * x⁻¹) + b * X + c * (X * x)) p = Y at *
++  obtain rfl : m = 1 - p * (n - 1) := by linear_combination hm
++  field_simp
++  ring
++
++/-- Instance: `a = b = c = 1`, `n = 2`, `q = 1`, `r = 3`, `m = p = 1/2`, at `x = 1`. -/
++theorem rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_holds_real : rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate.HoldsForAllExponents .real := rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_holds_of_laws InterpretationLaws.real
++
++/-- Instance: `a = b = c = 1`, `n = 2`, `q = 1`, `r = 3`, `m = p = 1/2`, at `x = 1`. -/
++theorem rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_holds_complex : rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate.HoldsForAllExponents .complex := rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_holds_of_laws InterpretationLaws.complex
++
++/-- One half is not an integer. -/
++private theorem not_int_half_real (n : ℤ) : (2⁻¹ : ℝ) ≠ n := fun h => by
++  have h1 : (2 * n : ℝ) = 1 := by rw [← h]; norm_num
++  have h2 : 2 * n = 1 := by exact_mod_cast h1
++  omega
++
++/-- One half is not an integer. -/
++private theorem not_int_half_complex (n : ℤ) : (2⁻¹ : ℂ) ≠ n := fun h => by
++  have h1 : (2 * n : ℂ) = 1 := by rw [← h]; norm_num
++  have h2 : 2 * n = 1 := by exact_mod_cast h1
++  omega
++
++/-- The printed rule fails over ℝ with `a = -12`, `b = c = m = n = 1`, `q = -1`, `r = 3`, `p = 1/2`, at `x = 2`: the integrand is `2 √4`, and the
++residual integrand is `√(-6)`. -/
++theorem rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_real : ¬rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction.HoldsForAllExponents .real := by
++  intro h
++  let env : String → ℝ := fun s => if s = "a" then -12 else if s = "q" then -1 else if s = "r" then 3 else if s = "p" then 1 / 2 else 1
++  have hcs : ∀ c ∈ rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction.conditions, ConditionHoldsWithPowers FieldInterpretation.real PowerExtension.real env c := by
++    simp [rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, env, PowerExtension.real, FieldInterpretation.real]
++    exact ⟨by norm_num, fun n hn => not_int_half_real n ((intValue?_eq_some_iff _ _).1 hn), by norm_num, ⟨1, (intValue?_eq_some_iff _ _).2 (by norm_num)⟩,
++      ⟨1, by norm_num⟩, ⟨2⁻¹, by norm_num⟩, ⟨-1, by norm_num⟩⟩
++  have hF : ∀ᶠ v in 𝓝 (2 : ℝ), DefinedWithPowers FieldInterpretation.real PowerExtension.real (Function.update env "x" v) rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction.body := by
++    simp [rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction, DefinedWithPowers, evalWithPowers, env, PowerExtension.real, FieldInterpretation.real, Function.update]
++    have h0 : ∀ᶠ v : ℝ in 𝓝 2, 0 < v := lt_mem_nhds (by norm_num)
++    have h1 : ∀ᶠ v : ℝ in 𝓝 2, 0 < -(12 * v ^ (-1 : ℝ)) + v + v ^ 3 := by
++      have hc : ContinuousAt (fun v : ℝ => -(12 * v ^ (-1 : ℝ)) + v + v ^ 3) 2 := by fun_prop (disch := norm_num)
++      refine hc.eventually (lt_mem_nhds ?_)
++      show (0 : ℝ) < -(12 * 2 ^ (-1 : ℝ)) + 2 + 2 ^ 3
++      rw [Real.rpow_neg_one]
++      norm_num
++    exact ⟨h0.mono fun _ h => .inl h, ⟨⟨h0.mono fun _ h => .inl h, h0.mono fun _ h => .inl h⟩, h0.mono fun _ h => .inl h⟩, h1.mono fun _ h => .inl h⟩
++  have hG := ((h env hcs 2 hF).1 _ (List.mem_singleton.2 rfl)).self_of_nhds
++  simp [rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction, DefinedWithPowers, evalWithPowers, env, PowerExtension.real, FieldInterpretation.real, Function.update] at hG
++  rw [show (1 + 1 : ℝ) = ((2 : ℕ) : ℝ) by norm_num, Real.rpow_natCast] at hG
++  rcases hG with hG | ⟨-, k, hk⟩
++  · norm_num at hG
++  · exact not_int_half_real k hk
++
++/-- The printed rule fails over ℂ with `a = -12`, `b = c = m = n = 1`, `q = -1`, `r = 3`, `p = 1/2`, at `x = 2`: the integrand is `2 √4`, and the
++residual integrand is `√(-6)`. -/
++theorem rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_complex : ¬rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction.HoldsForAllExponents .complex := by
++  intro h
++  let env : String → ℂ := fun s => if s = "a" then -12 else if s = "q" then -1 else if s = "r" then 3 else if s = "p" then 1 / 2 else 1
++  have hcs : ∀ c ∈ rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction.conditions, ConditionHoldsWithPowers FieldInterpretation.complex PowerExtension.complex env c := by
++    simp [rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, env, PowerExtension.complex, FieldInterpretation.complex]
++    exact ⟨by norm_num, fun n hn => not_int_half_complex n ((intValue?_eq_some_iff _ _).1 hn), by norm_num, ⟨1, (intValue?_eq_some_iff _ _).2 (by norm_num)⟩,
++      ⟨1, by norm_num⟩, ⟨2⁻¹, by norm_num⟩, ⟨-1, by norm_num⟩⟩
++  have hF : ∀ᶠ v in 𝓝 (2 : ℂ), DefinedWithPowers FieldInterpretation.complex PowerExtension.complex (Function.update env "x" v) rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction.body := by
++    simp [rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction, DefinedWithPowers, evalWithPowers, env, PowerExtension.complex, FieldInterpretation.complex, Function.update]
++    have h0 : ∀ᶠ v : ℂ in 𝓝 2, v ∈ Complex.slitPlane := Complex.isOpen_slitPlane.mem_nhds (by simp [])
++    have h1 : ∀ᶠ v : ℂ in 𝓝 2, -(12 * v ^ (-1 : ℂ)) + v + v ^ 3 ∈ Complex.slitPlane := by
++      have h2 : (2 : ℂ) ∈ Complex.slitPlane := by simp []
++      have hc : ContinuousAt (fun v : ℂ => -(12 * v ^ (-1 : ℂ)) + v + v ^ 3) 2 := by
++        have e1 := continuousAt_cpow_const (b := (-1 : ℂ)) h2
++        exact ((e1.const_mul 12).neg.add continuousAt_id).add (continuousAt_id.pow 3)
++      refine hc.eventually (Complex.isOpen_slitPlane.mem_nhds ?_)
++      show -(12 * (2 : ℂ) ^ (-1 : ℂ)) + 2 + 2 ^ 3 ∈ Complex.slitPlane
++      rw [Complex.cpow_neg_one]
++      norm_num [Complex.mem_slitPlane_iff]
++    exact ⟨h0.mono fun _ h => .inl h, ⟨⟨h0.mono fun _ h => .inl h, h0.mono fun _ h => .inl h⟩, h0.mono fun _ h => .inl h⟩, h1.mono fun _ h => .inl h⟩
++  have hG := ((h env hcs 2 hF).1 _ (List.mem_singleton.2 rfl)).self_of_nhds
++  simp [rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction, DefinedWithPowers, evalWithPowers, env, PowerExtension.complex, FieldInterpretation.complex, Function.update] at hG
++  rw [show (1 + 1 : ℂ) = ((2 : ℕ) : ℂ) by norm_num, Complex.cpow_natCast] at hG
++  rcases hG with hG | ⟨-, k, hk⟩
++  · norm_num [Complex.mem_slitPlane_iff] at hG
++  · exact not_int_half_complex k hk
++
++end OSR.Rubi
+diff --git a/OSR/Rubi/Chapter01/Section01_03_04/ProofsQuarticTrinomialSquareRoot.lean b/OSR/Rubi/Chapter01/Section01_03_04/ProofsQuarticTrinomialSquareRoot.lean
+new file mode 100644
+index 00000000..45985fc6
+--- /dev/null
++++ b/OSR/Rubi/Chapter01/Section01_03_04/ProofsQuarticTrinomialSquareRoot.lean
+@@ -0,0 +1,262 @@
++module
++
++public import OSR.Rubi.Chapter01.Section01_03_04.StatedRules012To016
++import OSR.FractionalPower.WithExt
++import OSR.Rubi.Chapter01.Section01_03_04.ProofsRules012To016OfQuarticBinomialAndPolynomialInClosedForm -- shake: keep (proof discovery)
++import OSR.Toolkit.BranchCutListedExpressions
++import OSR.Toolkit.ComplexQuarticBinomialSquareRoot
++import OSR.Toolkit.ComplexSquareRoots
++import OSR.Toolkit.LogAbs
++import OSR.Toolkit.QuarticTrinomialSquareRoot
++import OSR.Toolkit.RealPowers
++import OSR.Toolkit.RealRootSigns
++import OSR.Toolkit.RootQuadraticReadings
++import OSR.Toolkit.SqrtRatio
++import OSR.Toolkit.SubstitutionDomain
++
++/-!
++# The square root of a quartic trinomial over a quartic binomial, over ℝ and ℂ
++
++The closed form for `c d + a e = 0` and `a c < 0` holds over ℂ off the cuts of its inverse functions. Over ℝ it holds with a logarithm of an
++absolute value in place of the inverse hyperbolic tangent, whose argument the printed rule lets pass `1`.
++-/
++
++@[expose] public section
++noncomputable section
++
++namespace OSR.Rubi
++
++open OSR.Calculus OSR.Toolkit OSR.FractionalPower Filter Topology
++
++/-- Keep the printed expression, leave out the cuts of its inverse functions, and ask for values of the square roots of the coefficients. -/
++def rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate : CalculusRule := { rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm with
++  id := rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm.id ++ "AwayFromBranchCutsNondegenerate"
++  conditions := rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm.conditions ++ [.defined (.app2 .root (.app2 .add (.var "b") (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.int 2)),
++    .defined (.app2 .root (.app2 .add (.app2 .mul (.int (-1)) (.var "b")) (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.int 2))]
++  offCutComplex := [.app2 .add (.int 1) (.pow (.app2 .mul (.app2 .mul (.app2 .mul (.app2 .root (.app2 .add (.var "b") (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.int 2)) (.var "x")) (.app2 .add (.app2 .add (.var "b") (.app2 .mul (.int (-1)) (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2)))) (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.pow (.var "x") (.int 2))))) (.pow (.app2 .mul (.app2 .mul (.app2 .mul (.int 2) (.app2 .root (.int 2) (.int 2))) (.app2 .root (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "c")) (.int 2))) (.app2 .root (.app2 .add (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.int 2)))) (.app2 .mul (.var "c") (.pow (.var "x") (.int 4)))) (.int 2))) (.int (-1)))) (.int 2)),
++    .app2 .add (.int 1) (.app2 .mul (.int (-1)) (.pow (.app2 .mul (.app2 .mul (.app2 .mul (.app2 .root (.app2 .add (.app2 .mul (.int (-1)) (.var "b")) (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.int 2)) (.var "x")) (.app2 .add (.app2 .add (.var "b") (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.pow (.var "x") (.int 2))))) (.pow (.app2 .mul (.app2 .mul (.app2 .mul (.int 2) (.app2 .root (.int 2) (.int 2))) (.app2 .root (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "c")) (.int 2))) (.app2 .root (.app2 .add (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.int 2)))) (.app2 .mul (.var "c") (.pow (.var "x") (.int 4)))) (.int 2))) (.int (-1)))) (.int 2)))]
++  description := "Antiderivative of the square root of a quartic trinomial over a quartic binomial, off the cuts of its inverse functions" }
++
++def rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.heads : List HeadSemantics := []
++
++theorem rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_thin (E : HeadInterpretation ℂ) :
++    BranchCutsAreThin (FieldInterpretation.complex.withHeadInterpretation E) (PowerExtension.complexWithHeads E) "x" rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.conditions rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.body rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.offCutComplex := by
++  refine branchCutsAreThin_of_defined_near_and_varying fun env hc t hF e he => ?_
++  simp only [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate, rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, or_assoc, forall_eq_or_imp, forall_eq] at hc hF he
++  read_rule at hc hF
++  obtain ⟨pr, pn, toInt, sq, sr, ac, ad, fa, fd, lt⟩ := root_quadratic_readings_complex E
++  simp only [pr, pn, Complex.cpow_ofNat, toInt, intValue?_eq_some_iff, exists_int_eq_neg_one_iff, exists_int_eq_two_iff, exists_int_eq_four_iff,
++    sq, sr, lt, true_or, true_and, and_true, or_self] at hc hF
++  have hu := hF.mono fun v hv => hv.1
++  rcases he with rfl | rfl
++  · have K := quartic_trinomial_square_root_varies (ε := 1) (t := t) (b := env "b") (k := 2 * ComplexFunctions.sqrt 2 * ComplexFunctions.sqrt (-1 * env "a" * env "c"))
++      (ρ := ComplexFunctions.sqrt (env "b" + ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c"))) (σ := (env "b" + ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c"))) (τ := (env "b" + -1 * ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c"))) (by ring)
++      (by linear_combination -complex_sqrt_sq (env "b" ^ 2 + -1 * 4 * env "a" * env "c")) (by rw [complex_sqrt_sq]; ring) (by norm_num)
++      (by rw [mul_pow, mul_pow, complex_sqrt_sq, complex_sqrt_sq]; ring) hc.2.2.1 hc.2.2.2.2.1 hu
++    refine ⟨?_, K.2.congr fun v => by simp [evalWithPowers, pr, sq, Complex.cpow_neg_one]⟩
++    obtain ⟨hc, ⟨-, -, hm2⟩, a0, -, c0, d0, -, ⟨hd1, hb1⟩, -, hb2⟩ := hc
++    simp only [Complex.zero_re] at hm2
++    have hm : -1 * env "a" * env "c" ∈ Complex.slitPlane := .inl (by rw [neg_one_mul, neg_mul, Complex.neg_re]; linarith)
++    have k0 : 2 * ComplexFunctions.sqrt 2 * ComplexFunctions.sqrt (-1 * env "a" * env "c") ≠ 0 :=
++      mul_ne_zero (mul_ne_zero two_ne_zero (mt (complex_sqrt_eq_zero _).1 two_ne_zero)) (mt (complex_sqrt_eq_zero _).1 (Complex.slitPlane_ne_zero hm))
++    filter_upwards [K.1] with v ⟨hu, hv⟩
++    read_rule
++    simp only [pr, pn, Complex.cpow_neg_one, Complex.cpow_ofNat, toInt, intValue?_eq_some_iff, exists_int_eq_neg_one_iff, exists_int_eq_two_iff, exists_int_eq_four_iff,
++    sq, sr, true_or, true_and, and_true, or_self]
++    exact ⟨⟨⟨hd1, hb1⟩, hd1⟩, ⟨⟨.inl two_mem_slitPlane, .inl hm⟩, .inl hu⟩, mul_ne_zero k0 hv⟩
++  · have K := quartic_trinomial_square_root_varies (ε := -1) (t := t) (b := env "b") (k := 2 * ComplexFunctions.sqrt 2 * ComplexFunctions.sqrt (-1 * env "a" * env "c"))
++      (ρ := ComplexFunctions.sqrt (-1 * env "b" + ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c"))) (σ := (env "b" + -1 * ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c"))) (τ := (env "b" + ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c"))) (by ring)
++      (by linear_combination -complex_sqrt_sq (env "b" ^ 2 + -1 * 4 * env "a" * env "c")) (by rw [complex_sqrt_sq]; ring) (by norm_num)
++      (by rw [mul_pow, mul_pow, complex_sqrt_sq, complex_sqrt_sq]; ring) hc.2.2.1 hc.2.2.2.2.1 hu
++    refine ⟨?_, K.2.congr fun v => by simp [evalWithPowers, pr, sq, Complex.cpow_neg_one]⟩
++    obtain ⟨hc, ⟨-, -, hm2⟩, a0, -, c0, d0, -, ⟨hd1, hb1⟩, -, hb2⟩ := hc
++    simp only [Complex.zero_re] at hm2
++    have hm : -1 * env "a" * env "c" ∈ Complex.slitPlane := .inl (by rw [neg_one_mul, neg_mul, Complex.neg_re]; linarith)
++    have k0 : 2 * ComplexFunctions.sqrt 2 * ComplexFunctions.sqrt (-1 * env "a" * env "c") ≠ 0 :=
++      mul_ne_zero (mul_ne_zero two_ne_zero (mt (complex_sqrt_eq_zero _).1 two_ne_zero)) (mt (complex_sqrt_eq_zero _).1 (Complex.slitPlane_ne_zero hm))
++    filter_upwards [K.1] with v ⟨hu, hv⟩
++    read_rule
++    simp only [pr, pn, Complex.cpow_neg_one, Complex.cpow_ofNat, toInt, intValue?_eq_some_iff, exists_int_eq_neg_one_iff, exists_int_eq_two_iff, exists_int_eq_four_iff,
++    sq, sr, true_or, true_and, and_true, or_self]
++    exact ⟨⟨⟨hd1, hb2⟩, hd1⟩, ⟨⟨.inl two_mem_slitPlane, .inl hm⟩, .inl hu⟩, mul_ne_zero k0 hv⟩
++
++/-- Instance: `a = -1`, `b = d = 1`, `c = e = 2`, at `x = 1 + i`. -/
++theorem rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_holds_complex : rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.HoldsForAllExponentsWithHeads rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.heads .complex := by
++  refine holdsForAllExponentsWithHeads_awayFromBranchCuts_of_defined_listed rfl rfl (by simp [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate, rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm]) (by simp [AllHeadsHaveMeaning, rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.heads])
++    rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_thin fun E env hc t hF hC => ?_
++  simp only [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate, rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, or_assoc, forall_eq_or_imp, forall_eq] at hc hF hC ⊢
++  read_rule at hc hF hC ⊢
++  obtain ⟨pr, pn, toInt, sq, sr, ac, ad, fa, fd, lt⟩ := root_quadratic_readings_complex E
++  simp only [pr, pn, Complex.cpow_neg_one, Complex.cpow_ofNat, toInt, intValue?_eq_some_iff, exists_int_eq_neg_one_iff, exists_int_eq_two_iff, exists_int_eq_four_iff,
++    sq, sr, ac, ad, fa, lt, true_or, true_and, and_true, or_self] at hc hF hC ⊢
++  obtain ⟨hc, ⟨-, -, hm2⟩, a0, -, c0, d0, -, ⟨hd1, hb1⟩, -, hb2⟩ := hc
++  simp only [Complex.zero_re] at hm2
++  have hm : -1 * env "a" * env "c" ∈ Complex.slitPlane := .inl (by rw [neg_one_mul, neg_mul, Complex.neg_re]; linarith)
++  have hk : (2 * ComplexFunctions.sqrt 2 * ComplexFunctions.sqrt (-1 * env "a" * env "c")) ^ 2 = -8 * env "a" * env "c" := by
++    rw [mul_pow, mul_pow, complex_sqrt_sq, complex_sqrt_sq]; ring
++  have k0 : 2 * ComplexFunctions.sqrt 2 * ComplexFunctions.sqrt (-1 * env "a" * env "c") ≠ 0 := fun h0 =>
++    mul_ne_zero (mul_ne_zero (by norm_num : (-8 : ℂ) ≠ 0) a0) c0 (by rw [← hk, h0]; ring)
++  have hq := complex_sqrt_sq (env "b" ^ 2 + -1 * 4 * env "a" * env "c")
++  have h1 := complex_sqrt_sq (env "b" + ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c"))
++  have h2 := complex_sqrt_sq (-1 * env "b" + ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c"))
++  generalize ComplexFunctions.sqrt (env "b" + ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c")) = ρ₁ at *
++  generalize ComplexFunctions.sqrt (-1 * env "b" + ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c")) = ρ₂ at *
++  generalize ComplexFunctions.sqrt (env "b" ^ 2 + -1 * 4 * env "a" * env "c") = q at *
++  generalize 2 * ComplexFunctions.sqrt 2 * ComplexFunctions.sqrt (-1 * env "a" * env "c") = k at *
++  generalize env "a" = a, env "b" = b, env "c" = c, env "d" = d, env "e" = e at *
++  have two := two_mem_slitPlane
++  simp only [hm, two, hd1, hb1, hb2, d0, k0, mul_eq_zero, not_false_eq_true, true_or, true_and, and_true, or_false, false_or] at hC ⊢
++  refine ⟨hC.mono fun v ⟨h1, h2⟩ => ⟨h1, h2.1, fd _ h2.2⟩, ?_⟩
++  obtain ⟨g1, g2⟩ := hC.self_of_nhds
++  have hh := hF.self_of_nhds
++  have r0 := g1.1.2
++  have hU : HasDerivAt (fun v : ℂ => a + b * v ^ 2 + c * v ^ 4) (2 * b * t + 4 * c * t ^ 3) t := by
++    refine (((((hasDerivAt_id' t).fun_pow 2).const_mul b).const_add a).fun_add (((hasDerivAt_id' t).fun_pow 4).const_mul c)).congr_deriv ?_
++    push_cast; ring
++  obtain ⟨-, W', hW, e2⟩ := hasDerivAt_complex_sqrt_of_mem_slitPlane hU (hh.1.resolve_right fun h => r0 ((complex_sqrt_eq_zero _).2 h))
++  have hr := complex_sqrt_sq (a + b * t ^ 2 + c * t ^ 4)
++  obtain ⟨m0, sum⟩ := quartic_trinomial_square_root_sum (σ := b + q) (τ := b + -1 * q) (b := b) (by ring) hc a0 d0 r0 hr hh.2
++  have D1 := hasDerivAt_quartic_trinomial_square_root_term (U := Complex.slitPlane) (d := d) (by simp [Complex.slitPlane]) hasDerivAt_complex_arctan_one_add_one_mul_sq
++    (σ := b + q) (τ := b + -1 * q) (b := b) (by ring) (by linear_combination -hq) (by rw [h1, one_mul]) (by norm_num) hk a0 c0 d0 hW r0 hr e2 m0
++    (by rw [one_mul]; exact g1.2)
++  have D2 := hasDerivAt_quartic_trinomial_square_root_term (U := Complex.slitPlane) (d := d) (by simp [Complex.slitPlane]) hasDerivAt_complex_arctanh_one_add_neg_one_mul_sq
++    (σ := b + -1 * q) (τ := b + q) (b := b) (by ring) (by linear_combination -hq) (ρ := ρ₂) (by rw [h2]; ring) (by norm_num) hk a0 c0 d0 hW r0 hr e2 m0 g2.2
++  refine ((D1.fun_add D2).congr_deriv sum).congr_of_eventuallyEq (.of_forall fun v => ?_)
++  dsimp only
++  rw [neg_neg, one_mul]
++
++/-- `√9 = 3` over ℂ. -/
++private theorem complex_sqrt_nine_eq : ComplexFunctions.sqrt (9 : ℂ) = 3 := by
++  rw [show (9 : ℂ) = ((9 : ℝ) : ℂ) by norm_num, complex_sqrt_ofReal (by norm_num), show √(9 : ℝ) = 3 by rw [show (9 : ℝ) = 3 ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)]
++  norm_num
++
++/-- At `a = -1`, `b = d = 1`, `c = e = 2` the conditions of the variant hold, and the integrand is defined near `x = 1`. -/
++theorem rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_instance_complex (E : HeadInterpretation ℂ) :
++    (∀ c ∈ rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.conditions, ConditionHoldsWithPowers (FieldInterpretation.complex.withHeadInterpretation E) (PowerExtension.complexWithHeads E) (fun s => if s = "a" then -1 else if s = "c" then 2 else if s = "e" then 2 else 1) c) ∧
++      ∀ᶠ v in 𝓝 (1 : ℂ), DefinedWithPowers (FieldInterpretation.complex.withHeadInterpretation E) (PowerExtension.complexWithHeads E) (Function.update (fun s => if s = "a" then -1 else if s = "c" then 2 else if s = "e" then 2 else 1) "x" v) rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm.body := by
++  obtain ⟨pr, pn, toInt, sq, sr, ac, ad, fa, fd, lt⟩ := root_quadratic_readings_complex E
++  constructor
++  · simp only [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate, rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm, List.mem_append, List.mem_cons, List.not_mem_nil, or_false, or_assoc, forall_eq_or_imp, forall_eq]
++    read_rule
++    simp only [pr, Complex.cpow_ofNat, toInt, intValue?_eq_some_iff, exists_int_eq_two_iff,
++    sq, sr, lt, true_or, true_and]
++    norm_num [complex_sqrt_nine_eq, Complex.mem_slitPlane_iff]
++  · dsimp only [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm]
++    read_rule
++    simp only [pr, pn, Complex.cpow_ofNat, toInt, intValue?_eq_some_iff, exists_int_eq_neg_one_iff, exists_int_eq_two_iff, exists_int_eq_four_iff,
++    sr, one_mul, true_or, true_and, and_true, or_self]
++    have c1 : ContinuousAt (fun v : ℂ => -1 + v ^ 2 + 2 * v ^ 4) 1 := by fun_prop
++    have c2 : ContinuousAt (fun v : ℂ => 1 + 2 * v ^ 4) 1 := by fun_prop
++    filter_upwards [c1.eventually (Complex.isOpen_slitPlane.mem_nhds (by norm_num [Complex.slitPlane])),
++      c2.eventually_ne (show (1 + 2 * 1 ^ 4 : ℂ) ≠ 0 by norm_num)] with v h1 h2
++    exact ⟨.inl h1, h2⟩
++
++/-- The variant leaves something: with `a = -1`, `b = d = 1`, `c = e = 2`, its conditions hold, and near some point the integrand and the listed expressions are off the cuts. -/
++theorem rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_applies_complex (E : HeadInterpretation ℂ) :
++    ∃ (env : String → ℂ) (s : ℂ), (∀ c ∈ rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.conditions, ConditionHoldsWithPowers (FieldInterpretation.complex.withHeadInterpretation E) (PowerExtension.complexWithHeads E) env c) ∧
++      ∀ᶠ x in 𝓝 s, DefinedWithPowers (FieldInterpretation.complex.withHeadInterpretation E) (PowerExtension.complexWithHeads E) (Function.update env "x" x)
++        (undefinedOnBranchCutsOf rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.body rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate.offCutComplex) := by
++  obtain ⟨hc, hF⟩ := rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_instance_complex E
++  obtain ⟨s, hs⟩ := (rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_thin E _ hc _ hF).exists
++  exact ⟨_, s, hc, hs⟩
++
++/-- The argument of the printed `arctanh` at `a = -1`, `b = d = 1`, `c = e = 2` and `x = 1`, for `r = √2`. -/
++private theorem quartic_trinomial_sample_argument {K : Type} [Field K] [CharZero K] {r : K} (h : r ^ 2 = 2) :
++    r * 1 * (1 + 3 + 2 * 2 * 1 ^ 2) * (2 * r * r * r)⁻¹ = 2 := by
++  have r0 : r ≠ 0 := fun h0 => by simp [h0] at h
++  field_simp
++  linear_combination -4 * h
++
++/-- The printed rule fails over ℝ at `a = -1`, `b = d = 1`, `c = e = 2` and `x = 1`: the integrand is `√2/3`, and the argument of the printed
++`arctanh` is 2. -/
++theorem rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_real : ¬rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm.HoldsForAllExponents .real := by
++  obtain ⟨pr, pn, toInt, lt, p3, p4⟩ := root_quadratic_readings_real
++  have sr (u : ℝ) : FieldInterpretation.real.rootDefined u 2 ↔ 0 ≤ u := real_root_defined_two u
++  refine not_antiderivativeHoldsForAllExponents_of_result_not_defined (fun s => if s = "a" then -1 else if s = "c" then 2 else if s = "e" then 2 else 1) 1 ?_ ?_ fun h => ?_
++  · norm_num [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm, ConditionHoldsWithPowers, DefinedWithPowers, evalWithPowers, lt, pr]
++  · dsimp only [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm]
++    read_rule
++    simp only [pr, pn, toInt, sr, Real.rpow_ofNat, intValue?_eq_some_iff,
++      exists_int_eq_neg_one_iff, exists_int_eq_four_iff, one_mul, true_or, true_and, and_true, or_self]
++    have c1 : ContinuousAt (fun v : ℝ => -1 + v ^ 2 + 2 * v ^ 4) 1 := by fun_prop
++    filter_upwards [c1.eventually (lt_mem_nhds (a := 0) (by norm_num))] with v h1
++    exact ⟨⟨.inl ⟨2, rfl, by norm_num⟩, h1.le⟩, (by positivity : (0 : ℝ) < 1 + 2 * v ^ 4).ne'⟩
++  · dsimp only [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm] at h
++    read_rule at h
++    replace h := h.2.2.2.2
++    simp only [pr] at h
++    change √(-1 * 1 + √(1 ^ (2 : ℝ) + -1 * 4 * -1 * 2)) * 1 * (1 + √(1 ^ (2 : ℝ) + -1 * 4 * -1 * 2) + 2 * 2 * 1 ^ (2 : ℝ)) *
++      (2 * √2 * √(-1 * -1 * 2) * √(-1 + 1 * 1 ^ (2 : ℝ) + 2 * 1 ^ (4 : ℝ))) ^ (-1 : ℝ) < 1 at h
++    simp only [Real.rpow_neg_one, Real.rpow_ofNat] at h
++    have h9 : √(1 ^ 2 + -1 * 4 * -1 * 2 : ℝ) = 3 := by rw [show (1 ^ 2 + -1 * 4 * -1 * 2 : ℝ) = 3 ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)
++    rw [h9, show (-1 * 1 + 3 : ℝ) = 2 by norm_num, show (-1 * -1 * 2 : ℝ) = 2 by norm_num, show (-1 + 1 * 1 ^ 2 + 2 * 1 ^ 4 : ℝ) = 2 by norm_num,
++      quartic_trinomial_sample_argument (Real.sq_sqrt (by norm_num))] at h
++    norm_num at h
++
++/-- The printed rule fails over ℂ at the same point as over ℝ: the argument of the printed `arctanh` is on its branch cut. -/
++theorem rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_complex : ¬rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm.HoldsForAllExponents .complex := by
++  obtain ⟨pr, pn, toInt, sq, sr, ac, ad, fa, fd, lt⟩ := root_quadratic_readings_complex .none
++  refine not_antiderivativeHoldsForAllExponents_of_result_not_defined (I := FieldInterpretation.complex.withHeadInterpretation .none)
++    (P := PowerExtension.complexWithHeads .none) (fun s => if s = "a" then -1 else if s = "c" then 2 else if s = "e" then 2 else 1) 1 (fun c hc => (rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_instance_complex .none).1 c (List.mem_append_left _ hc)) (rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_instance_complex .none).2 fun h => ?_
++  dsimp only [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm] at h
++  read_rule at h
++  replace h := h.2.2.2.2
++  simp only [pr, sq, Complex.cpow_neg_one, Complex.cpow_ofNat] at h
++  rw [show (1 ^ 2 + -1 * 4 * -1 * 2 : ℂ) = 9 by norm_num, complex_sqrt_nine_eq, show (-1 * 1 + 3 : ℂ) = 2 by norm_num, show (-1 * -1 * 2 : ℂ) = 2 by norm_num,
++    show (-1 + 1 * 1 ^ 2 + 2 * 1 ^ 4 : ℂ) = 2 by norm_num, quartic_trinomial_sample_argument (complex_sqrt_sq 2)] at h
++  norm_num [Complex.mem_slitPlane_iff] at h
++
++/-- Continue the inverse hyperbolic tangent past `±1` by the logarithm of an absolute value. -/
++def rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected : CalculusRule := { rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm with
++  id := rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm.id ++ "RealLogarithmCorrected"
++  result := (.app2 .add (.app2 .mul (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.app2 .root (.app2 .add (.var "b") (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.int 2))) (.pow (.app2 .mul (.app2 .mul (.app2 .mul (.int 2) (.app2 .root (.int 2) (.int 2))) (.app2 .root (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "c")) (.int 2))) (.var "d")) (.int (-1)))) (.app1 .arctan (.app2 .mul (.app2 .mul (.app2 .mul (.app2 .root (.app2 .add (.var "b") (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.int 2)) (.var "x")) (.app2 .add (.app2 .add (.var "b") (.app2 .mul (.int (-1)) (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2)))) (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.pow (.var "x") (.int 2))))) (.pow (.app2 .mul (.app2 .mul (.app2 .mul (.int 2) (.app2 .root (.int 2) (.int 2))) (.app2 .root (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "c")) (.int 2))) (.app2 .root (.app2 .add (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.int 2)))) (.app2 .mul (.var "c") (.pow (.var "x") (.int 4)))) (.int 2))) (.int (-1)))))) (.app2 .mul (.app2 .mul (.app2 .mul (.var "a") (.app2 .root (.app2 .add (.app2 .mul (.int (-1)) (.var "b")) (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.int 2))) (.pow (.app2 .mul (.app2 .mul (.app2 .mul (.int 2) (.app2 .root (.int 2) (.int 2))) (.app2 .root (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "c")) (.int 2))) (.var "d")) (.int (-1)))) (.app2 .mul (.pow (.int 2) (.int (-1))) (.app1 .ln (.app1 .abs (.app2 .mul (.app2 .add (.int 1) (.app2 .mul (.app2 .mul (.app2 .mul (.app2 .root (.app2 .add (.app2 .mul (.int (-1)) (.var "b")) (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.int 2)) (.var "x")) (.app2 .add (.app2 .add (.var "b") (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.pow (.var "x") (.int 2))))) (.pow (.app2 .mul (.app2 .mul (.app2 .mul (.int 2) (.app2 .root (.int 2) (.int 2))) (.app2 .root (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "c")) (.int 2))) (.app2 .root (.app2 .add (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.int 2)))) (.app2 .mul (.var "c") (.pow (.var "x") (.int 4)))) (.int 2))) (.int (-1))))) (.pow (.app2 .add (.int 1) (.app2 .mul (.int (-1)) (.app2 .mul (.app2 .mul (.app2 .mul (.app2 .root (.app2 .add (.app2 .mul (.int (-1)) (.var "b")) (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.int 2)) (.var "x")) (.app2 .add (.app2 .add (.var "b") (.app2 .root (.app2 .add (.pow (.var "b") (.int 2)) (.app2 .mul (.app2 .mul (.app2 .mul (.int (-1)) (.int 4)) (.var "a")) (.var "c"))) (.int 2))) (.app2 .mul (.app2 .mul (.int 2) (.var "c")) (.pow (.var "x") (.int 2))))) (.pow (.app2 .mul (.app2 .mul (.app2 .mul (.int 2) (.app2 .root (.int 2) (.int 2))) (.app2 .root (.app2 .mul (.app2 .mul (.int (-1)) (.var "a")) (.var "c")) (.int 2))) (.app2 .root (.app2 .add (.app2 .add (.var "a") (.app2 .mul (.var "b") (.pow (.var "x") (.int 2)))) (.app2 .mul (.var "c") (.pow (.var "x") (.int 4)))) (.int 2))) (.int (-1)))))) (.int (-1)))))))))
++  description := "Antiderivative of the square root of a quartic trinomial over a quartic binomial, with a real logarithm" }
++
++def rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected.heads : List HeadSemantics := []
++
++/-- Instance: `a = -1`, `b = d = 1`, `c = e = 2`, at `x = 1`. -/
++theorem rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected_holds_real : rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected.HoldsForAllExponentsWithHeads rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected.heads .real := by
++  refine ⟨by simp [AllHeadsHaveMeaning, rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected.heads], fun E _ => ?_⟩
++  have L := InterpretationLaws.realWithHeads E
++  refine L.antiderivative_holds_near_point fun env hc t hF => ?_
++  dsimp only [rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected, rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm] at hc hF ⊢
++  read_rule at hc hF ⊢
++  have pr : ∀ u p, (PowerExtension.realWithHeads E).pow u p = u ^ p := fun _ _ => rfl
++  have pn : ∀ u, (PowerExtension.realWithHeads E).powDefined u (-1) ↔ ¬u = 0 := fun u => (root_quadratic_readings_real).2.1 u
++  have toInt : ∀ u, (FieldInterpretation.real.withHeadInterpretation E).toInt? u = intValue? u := fun _ => rfl
++  have ar : ∀ u, (FieldInterpretation.real.withHeadInterpretation E).arctan u = Real.arctan u := fun _ => rfl
++  have ad : ∀ u, (FieldInterpretation.real.withHeadInterpretation E).arctanDefined u := fun _ => trivial
++  have sq (u : ℝ) : (FieldInterpretation.real.withHeadInterpretation E).root u 2 = √u := rfl
++  have sr (u : ℝ) : (FieldInterpretation.real.withHeadInterpretation E).rootDefined u 2 ↔ 0 ≤ u := real_root_defined_two u
++  simp only [ln_defined_abs_real, ln_abs_real, abs_defined_real] at ⊢
++  simp only [ar, ad, sq, sr, realWithHeads_lt,
++    and_true] at hc hF ⊢
++  obtain ⟨hc, ac0, a0, -, c0, d0, -⟩ := hc
++  have m1 : 0 < -1 * env "a" * env "c" := by linarith
++  have d1 : 0 < env "b" ^ 2 + -1 * 4 * env "a" * env "c" := by nlinarith [sq_nonneg (env "b")]
++  have hq := Real.sq_sqrt d1.le
++  have q0 := Real.sqrt_pos.2 d1
++  have near := hF.eventually_nhds.mono fun v hv => (⟨quartic_trinomial_pos_of_eventually_nonneg a0 (by linarith) (hv.mono fun u hu => hu.1), hv.self_of_nhds.2⟩ :
++    0 < env "a" + env "b" * v ^ 2 + env "c" * v ^ 4 ∧ ¬env "d" + env "e" * v ^ 4 = 0)
++  have b1 : 0 ≤ env "b" + √(env "b" ^ 2 + -1 * 4 * env "a" * env "c") := by nlinarith
++  have b2 : 0 ≤ -1 * env "b" + √(env "b" ^ 2 + -1 * 4 * env "a" * env "c") := by nlinarith
++  have hk : (2 * √2 * √(-1 * env "a" * env "c")) ^ 2 = -8 * env "a" * env "c" := by
++    rw [mul_pow, mul_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt m1.le]; ring
++  have k0 : 2 * √2 * √(-1 * env "a" * env "c") ≠ 0 := (by positivity : (0 : ℝ) < _).ne'
++  have h1 := Real.sq_sqrt b1
++  have h2 := Real.sq_sqrt b2
++  have two : (0 : ℝ) ≤ 2 := by norm_num
++  have key := fun v (hv : 0 < env "a" + env "b" * v ^ 2 + env "c" * v ^ 4 ∧ ¬env "d" + env "e" * v ^ 4 = 0) =>
++    real_quartic_trinomial_square_root (by linear_combination hq) h1 h2 hk hc a0 c0 d0 hv.1 hv.2
++  generalize √(env "b" + √(env "b" ^ 2 + -1 * 4 * env "a" * env "c")) = ρ₁ at *
++  generalize √(-1 * env "b" + √(env "b" ^ 2 + -1 * 4 * env "a" * env "c")) = ρ₂ at *
++  generalize √(env "b" ^ 2 + -1 * 4 * env "a" * env "c") = q at *
++  generalize 2 * √2 * √(-1 * env "a" * env "c") = k at *
++  generalize env "a" = a, env "b" = b, env "c" = c, env "d" = d, env "e" = e at *
++  refine ⟨_, _, (key t near.self_of_nhds).2.2, rfl, near.mono fun v hv => ?_⟩
++  obtain ⟨n1, n2, -⟩ := key v hv
++  have u0 := hv.1.le
++  have w1 := (Real.sqrt_pos.2 hv.1).ne'
++  simp only [two, m1.le, d1.le, b1, b2, u0, n1, n2, d0, k0, w1, mul_eq_zero, inv_eq_zero, ne_eq, not_false_eq_true, or_self, and_self]
++
++end OSR.Rubi
+diff --git a/OSR/Toolkit/QuarticTrinomialSquareRoot.lean b/OSR/Toolkit/QuarticTrinomialSquareRoot.lean
+new file mode 100644
+index 00000000..6603aed2
+--- /dev/null
++++ b/OSR/Toolkit/QuarticTrinomialSquareRoot.lean
+@@ -0,0 +1,210 @@
++module
++
++public import OSR.Toolkit.BranchCuts
++import Mathlib.Analysis.SpecialFunctions.Sqrt
++import OSR.Toolkit.BranchCutListedExpressions
++import OSR.Toolkit.ComplexSquareRoots
++import OSR.Toolkit.CubicBinomialSquareRoot
++import OSR.Toolkit.RealCubicBinomialSquareRoot
++import OSR.Toolkit.SqrtRatio
++
++/-!
++# The antiderivative of `√(a + b x² + c x⁴)/(d + e x⁴)` for `c d + a e = 0`
++
++Over any field with derivatives, then over ℂ and ℝ. With `σ` and `τ` the two values `b ± √(b² - 4 a c)`, so `σ + τ = 2 b` and `σ τ = 4 a c`, the antiderivative has
++one term for each of them: an inverse function with the slope `(1 + ε u²)⁻¹` at `u = ρ x (τ + 2 c x²)/(k √(a + b x² + c x⁴))`, where `ρ² = ε σ`
++and `k² = -8 a c`. Here `1 + ε u²` is the rational function `(σ/a) (a - c x⁴)/(σ + 2 c x²)`.
++-/
++
++@[expose] public section
++
++namespace OSR.Toolkit
++
++open OSR OSR.Calculus OSR.FractionalPower Filter Topology
++
++variable {K : Type} [Field K] {ε a b c k r t ρ σ τ : K}
++
++/-- The denominator squared plus or minus the numerator squared. -/
++theorem quartic_trinomial_square_root_square (hs : σ + τ = 2 * b) (hp : σ * τ = 4 * a * c) (hρ : ρ ^ 2 = ε * σ) (hε : ε ^ 2 = 1) (hk : k ^ 2 = -8 * a * c)
++    (hr : r ^ 2 = a + b * t ^ 2 + c * t ^ 4) :
++    (k * r) ^ 2 + ε * (ρ * t * (τ + 2 * c * t ^ 2)) ^ 2 = -2 * σ * (τ + 2 * c * t ^ 2) * (a - c * t ^ 4) := by
++  have h1 : (k * r) ^ 2 + ε * (ρ * t * (τ + 2 * c * t ^ 2)) ^ 2 = -8 * a * c * (a + b * t ^ 2 + c * t ^ 4) + σ * t ^ 2 * (τ + 2 * c * t ^ 2) ^ 2 := by
++    rw [mul_pow, mul_pow, mul_pow, hk, hr, hρ]
++    linear_combination σ * t ^ 2 * (τ + 2 * c * t ^ 2) ^ 2 * hε
++  rw [h1]
++  linear_combination 4 * a * c * t ^ 2 * hs + (2 * a + 2 * c * t ^ 4 + τ * t ^ 2) * hp
++
++/-- The linear factor of the square of the trinomial's root in `x²` is not 0 where the trinomial is not 0. -/
++theorem quartic_trinomial_factor_ne_zero (hs : σ + τ = 2 * b) (hp : σ * τ = 4 * a * c) (h : 4 * c * (a + b * t ^ 2 + c * t ^ 4) ≠ 0) : τ + 2 * c * t ^ 2 ≠ 0 :=
++  fun h0 => h (by linear_combination (σ + 2 * c * t ^ 2) * h0 - hp - 2 * c * t ^ 2 * hs)
++
++/-- One plus or minus the square of the argument is a rational function. -/
++theorem one_add_quartic_trinomial_square_root_sq (hs : σ + τ = 2 * b) (hp : σ * τ = 4 * a * c) (hρ : ρ ^ 2 = ε * σ) (hε : ε ^ 2 = 1) (hk : k ^ 2 = -8 * a * c)
++    (hr : r ^ 2 = a + b * t ^ 2 + c * t ^ 4) (r0 : r ≠ 0) (a0 : a ≠ 0) (c0 : c ≠ 0) (n2 : (2 : K) ≠ 0) :
++    σ + 2 * c * t ^ 2 ≠ 0 ∧ 1 + ε * (ρ * t * (τ + 2 * c * t ^ 2) * (k * r)⁻¹) ^ 2 = σ * a⁻¹ * (a - c * t ^ 4) * (σ + 2 * c * t ^ 2)⁻¹ := by
++  have n4 : (4 : K) ≠ 0 := by rw [show (4 : K) = 2 ^ 2 by norm_num]; exact pow_ne_zero 2 n2
++  have n8 : (-8 : K) ≠ 0 := by rw [show (-8 : K) = -(2 ^ 3) by norm_num]; exact neg_ne_zero.2 (pow_ne_zero 3 n2)
++  have k0 : k ≠ 0 := fun h0 => mul_ne_zero (mul_ne_zero n8 a0) c0 (by rw [← hk, h0]; ring)
++  have T0 : 4 * c * (a + b * t ^ 2 + c * t ^ 4) ≠ 0 := by rw [← hr]; exact mul_ne_zero (mul_ne_zero n4 c0) (pow_ne_zero 2 r0)
++  have y0 : σ + 2 * c * t ^ 2 ≠ 0 := quartic_trinomial_factor_ne_zero (σ := τ) (by linear_combination hs) (by linear_combination hp) T0
++  have e := quartic_trinomial_square_root_square (t := t) hs hp hρ hε hk hr
++  have D0 : k * r ≠ 0 := mul_ne_zero k0 r0
++  refine ⟨y0, ?_⟩
++  have h1 : 1 + ε * (ρ * t * (τ + 2 * c * t ^ 2) * (k * r)⁻¹) ^ 2 = ((k * r) ^ 2 + ε * (ρ * t * (τ + 2 * c * t ^ 2)) ^ 2) * ((k * r) ^ 2)⁻¹ := by field_simp
++  have h2 : (k * r) ^ 2 * (σ + 2 * c * t ^ 2)⁻¹ = -2 * a * (τ + 2 * c * t ^ 2) := by
++    rw [← div_eq_mul_inv, div_eq_iff y0, mul_pow, hk, hr]
++    linear_combination (4 * a * c * t ^ 2) * hs + 2 * a * hp
++  rw [h1, e, ← div_eq_mul_inv, div_eq_iff (pow_ne_zero 2 D0)]
++  rw [show σ * a⁻¹ * (a - c * t ^ 4) * (σ + 2 * c * t ^ 2)⁻¹ * (k * r) ^ 2 = σ * a⁻¹ * (a - c * t ^ 4) * ((k * r) ^ 2 * (σ + 2 * c * t ^ 2)⁻¹) by ring, h2]
++  field_simp
++
++variable {𝕜 : Type} [NontriviallyNormedField 𝕜] [CharZero 𝕜]
++
++/-- **One term of the antiderivative**, for a function `F` with the slope `(1 + ε u²)⁻¹`. -/
++theorem hasDerivAt_quartic_trinomial_square_root_term {F S : 𝕜 → 𝕜} {ε a b c d k r' t ρ σ τ : 𝕜} {U : Set 𝕜} (hU : (0 : 𝕜) ∉ U)
++    (hF : ∀ u, 1 + ε * u ^ 2 ∈ U → HasDerivAt F (1 + ε * u ^ 2)⁻¹ u) (hs : σ + τ = 2 * b) (hp : σ * τ = 4 * a * c) (hρ : ρ ^ 2 = ε * σ) (hε : ε ^ 2 = 1)
++    (hk : k ^ 2 = -8 * a * c) (a0 : a ≠ 0) (c0 : c ≠ 0) (d0 : d ≠ 0) (hS : HasDerivAt S r' t) (r0 : S t ≠ 0) (hr : S t ^ 2 = a + b * t ^ 2 + c * t ^ 4)
++    (hr' : 2 * S t * r' = 2 * b * t + 4 * c * t ^ 3) (m0 : a - c * t ^ 4 ≠ 0)
++    (h : 1 + ε * (ρ * t * (τ + 2 * c * t ^ 2) * (k * S t)⁻¹) ^ 2 ∈ U) :
++    HasDerivAt (fun v => -ε * a * ρ * (k * d)⁻¹ * F (ρ * v * (τ + 2 * c * v ^ 2) * (k * S v)⁻¹))
++      (a * (a + σ * t ^ 2 + c * t ^ 4) * (2 * d * S t * (a - c * t ^ 4))⁻¹) t := by
++  have dN : HasDerivAt (fun v => ρ * v * (τ + 2 * c * v ^ 2)) (ρ * (τ + 6 * c * t ^ 2)) t := by
++    refine (((hasDerivAt_id' t).const_mul ρ).fun_mul ((((hasDerivAt_id' t).fun_pow 2).const_mul (2 * c)).const_add τ)).congr_deriv ?_
++    push_cast; ring
++  have k0 : k ≠ 0 := fun h0 => mul_ne_zero (mul_ne_zero (by norm_num : (-8 : 𝕜) ≠ 0) a0) c0 (by rw [← hk, h0]; ring)
++  have s0 : σ ≠ 0 := fun h0 => mul_ne_zero (mul_ne_zero (by norm_num : (4 : 𝕜) ≠ 0) a0) c0 (by rw [← hp, h0, zero_mul])
++  have z0 : τ + 2 * c * t ^ 2 ≠ 0 := quartic_trinomial_factor_ne_zero hs hp (by rw [← hr]; exact mul_ne_zero (mul_ne_zero (by norm_num) c0) (pow_ne_zero 2 r0))
++  refine ((hasDerivAt_quotient_of_mem hU hF dN (hS.const_mul k) (mul_ne_zero k0 r0) h).const_mul _).congr_deriv ?_
++  rw [quartic_trinomial_square_root_square hs hp hρ hε hk hr]
++  have h1 : r' = (b * t + 2 * c * t ^ 3) * (S t)⁻¹ := by field_simp; linear_combination 2⁻¹ * hr'
++  have h2 : (τ + 6 * c * t ^ 2) * S t ^ 2 - t * (τ + 2 * c * t ^ 2) * (b * t + 2 * c * t ^ 3) = (τ + 2 * c * t ^ 2) * (a + σ * t ^ 2 + c * t ^ 4) := by
++    rw [hr]; linear_combination (-2 * c * t ^ 4) * hs + (-t ^ 2) * hp
++  have h3 : ε * ρ * ρ = σ := by linear_combination ε * hρ + σ * hε
++  rw [h1]
++  generalize S t = r at *
++  generalize a - c * t ^ 4 = M at *
++  have e : ρ * (τ + 6 * c * t ^ 2) * (k * r) - ρ * t * (τ + 2 * c * t ^ 2) * (k * ((b * t + 2 * c * t ^ 3) * r⁻¹)) =
++      ρ * k * r⁻¹ * ((τ + 2 * c * t ^ 2) * (a + σ * t ^ 2 + c * t ^ 4)) := by
++    rw [← h2]; field_simp
++  rw [e]
++  generalize τ + 2 * c * t ^ 2 = Z at *
++  generalize a + σ * t ^ 2 + c * t ^ 4 = Y at *
++  have e2 : -ε * a * ρ * (k * d)⁻¹ * (ρ * k * r⁻¹ * (Z * Y) * (-2 * σ * Z * M)⁻¹) = (ε * ρ * ρ) * (a * Y * (2 * d * r * σ * M)⁻¹) := by field_simp
++  rw [e2, h3]
++  field_simp
++
++/-- The two terms add up to the integrand. -/
++theorem quartic_trinomial_square_root_sum {a b c d e r t σ τ : 𝕜} (hs : σ + τ = 2 * b) (h : c * d + a * e = 0) (a0 : a ≠ 0) (d0 : d ≠ 0) (r0 : r ≠ 0)
++    (hr : r ^ 2 = a + b * t ^ 2 + c * t ^ 4) (J0 : d + e * t ^ 4 ≠ 0) :
++    a - c * t ^ 4 ≠ 0 ∧ a * (a + σ * t ^ 2 + c * t ^ 4) * (2 * d * r * (a - c * t ^ 4))⁻¹ + a * (a + τ * t ^ 2 + c * t ^ 4) * (2 * d * r * (a - c * t ^ 4))⁻¹ =
++      r * (d + e * t ^ 4)⁻¹ := by
++  have J : d + e * t ^ 4 = d * a⁻¹ * (a - c * t ^ 4) := by field_simp; linear_combination t ^ 4 * h
++  have m0 : a - c * t ^ 4 ≠ 0 := fun h => J0 (by rw [J, h, mul_zero])
++  refine ⟨m0, ?_⟩
++  rw [J]
++  generalize a - c * t ^ 4 = M at *
++  field_simp
++  linear_combination t ^ 2 * hs - 2 * hr
++
++/-- The derivative of the principal square root of a function with a value off the cut. -/
++theorem hasDerivAt_complex_sqrt_of_mem_slitPlane {U : ℂ → ℂ} {U' t : ℂ} (hU : HasDerivAt U U' t) (h : U t ∈ Complex.slitPlane) :
++    ComplexFunctions.sqrt (U t) ≠ 0 ∧ ∃ W', HasDerivAt (fun v => ComplexFunctions.sqrt (U v)) W' t ∧ 2 * ComplexFunctions.sqrt (U t) * W' = U' := by
++  have h0 := Complex.slitPlane_ne_zero h
++  have w0 : ComplexFunctions.sqrt (U t) ≠ 0 := fun h => h0 ((complex_sqrt_eq_zero _).1 h)
++  have h2 := complex_sqrt_sq (U t)
++  simp only [ComplexFunctions.sqrt] at h2 w0 ⊢
++  refine ⟨w0, _, hU.cpow_const h, ?_⟩
++  rw [Complex.cpow_sub _ _ h0, Complex.cpow_one]
++  generalize U t ^ (_ : ℂ) = w at *
++  rw [← h2]
++  field_simp
++
++/-- The listed expressions are defined near every point and vary: `ε = 1` for `arctan` and `ε = -1` for `arctanh`. -/
++theorem quartic_trinomial_square_root_varies {ε a b c k t ρ σ τ : ℂ} (hs : σ + τ = 2 * b) (hp : σ * τ = 4 * a * c) (hρ : ρ ^ 2 = ε * σ) (hε : ε ^ 2 = 1)
++    (hk : k ^ 2 = -8 * a * c) (a0 : a ≠ 0) (c0 : c ≠ 0)
++    (hu : ∀ᶠ v in 𝓝 t, a + b * v ^ 2 + c * v ^ 4 ∈ Complex.slitPlane ∨ a + b * v ^ 2 + c * v ^ 4 = 0) :
++    (∀ᶠ v in 𝓝[≠] t, a + b * v ^ 2 + c * v ^ 4 ∈ Complex.slitPlane ∧ ComplexFunctions.sqrt (a + b * v ^ 2 + c * v ^ 4) ≠ 0) ∧
++      HasNonzeroDerivativeNear t (fun v => 1 + ε * (ρ * v * (τ + 2 * c * v ^ 2) * (k * ComplexFunctions.sqrt (a + b * v ^ 2 + c * v ^ 4))⁻¹) ^ 2) := by
++  have hid : HasNonzeroDerivativeNear t (fun v => v) := ⟨fun _ => 1, .of_forall fun v => ⟨hasDerivAt_id' v, one_ne_zero⟩⟩
++  have hd : ∀ᶠ v in 𝓝 t, DifferentiableAt ℂ (fun v : ℂ => v) v := .of_forall fun v => differentiableAt_id
++  have s0 : σ ≠ 0 := fun h0 => mul_ne_zero (mul_ne_zero (by norm_num : (4 : ℂ) ≠ 0) a0) c0 (by rw [← hp, h0, zero_mul])
++  have P0 := hid.eventually_eval_ne_zero hd .X 1 (by simp)
++  have P1 := hid.eventually_eval_ne_zero hd (.C a + .C b * .X ^ 2 + .C c * .X ^ 4) 0 (by simp [a0])
++  have P2 := hid.eventually_eval_ne_zero hd (.C a + .C σ * .X ^ 2 + .C c * .X ^ 4) 0 (by simp [a0])
++  simp only [Polynomial.eval_X, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_C] at P0 P1 P2
++  have near : ∀ᶠ v in 𝓝[≠] t, a + b * v ^ 2 + c * v ^ 4 ∈ Complex.slitPlane ∧ ComplexFunctions.sqrt (a + b * v ^ 2 + c * v ^ 4) ≠ 0 := by
++    filter_upwards [nhdsWithin_le_nhds hu, P1] with v h1 h2
++    exact ⟨h1.resolve_right h2, fun h => h2 ((complex_sqrt_eq_zero _).1 h)⟩
++  have E := fun v (hv : ComplexFunctions.sqrt (a + b * v ^ 2 + c * v ^ 4) ≠ 0) =>
++    one_add_quartic_trinomial_square_root_sq hs hp hρ hε hk (complex_sqrt_sq (a + b * v ^ 2 + c * v ^ 4)) hv a0 c0 two_ne_zero
++  refine ⟨near, hid.of_eventually_comp (g := fun v => σ * a⁻¹ * (a - c * v ^ 4) * (σ + 2 * c * v ^ 2)⁻¹)
++    (g' := fun v => σ * a⁻¹ * (-4 * c * v * (a + σ * v ^ 2 + c * v ^ 4)) * ((σ + 2 * c * v ^ 2) ^ 2)⁻¹) ?_ (near.mono fun v hv => (E v hv.2).2)⟩
++  filter_upwards [near, P0, P2] with v hv v0 y0
++  have z0 := (E v hv.2).1
++  have d1 : HasDerivAt (fun v : ℂ => σ * a⁻¹ * (a - c * v ^ 4)) (σ * a⁻¹ * (-(c * (4 * v ^ 3)))) v := by
++    simpa using (((hasDerivAt_id' v).fun_pow 4).const_mul c).const_sub a |>.const_mul (σ * a⁻¹)
++  have d2 : HasDerivAt (fun v : ℂ => σ + 2 * c * v ^ 2) (2 * c * (2 * v)) v := by
++    simpa using (((hasDerivAt_id' v).fun_pow 2).const_mul (2 * c)).const_add σ
++  refine ⟨(d1.fun_mul (d2.fun_inv z0)).congr_deriv ?_, ?_⟩
++  · generalize hZ : σ + 2 * c * v ^ 2 = Z at *
++    field_simp
++    rw [← hZ]
++    ring
++  · exact mul_ne_zero (mul_ne_zero (mul_ne_zero s0 (inv_ne_zero a0)) (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) c0) v0) y0)) (inv_ne_zero (pow_ne_zero 2 z0))
++
++/-- A quartic trinomial in `x²` without a double root that is nowhere negative near a point is positive there. -/
++theorem quartic_trinomial_pos_of_eventually_nonneg {a b c t : ℝ} (a0 : a ≠ 0) (hd : b ^ 2 - 4 * a * c ≠ 0)
++    (h : ∀ᶠ v in 𝓝 t, 0 ≤ a + b * v ^ 2 + c * v ^ 4) : 0 < a + b * t ^ 2 + c * t ^ 4 := by
++  refine lt_of_le_of_ne h.self_of_nhds fun e => ?_
++  have hA : HasDerivAt (fun v : ℝ => a + b * v ^ 2 + c * v ^ 4) (2 * b * t + 4 * c * t ^ 3) t := by
++    refine (((((hasDerivAt_id' t).fun_pow 2).const_mul b).const_add a).fun_add (((hasDerivAt_id' t).fun_pow 4).const_mul c)).congr_deriv ?_
++    push_cast; ring
++  have hm : IsLocalMin (fun v : ℝ => a + b * v ^ 2 + c * v ^ 4) t := by filter_upwards [h] with v hv; rwa [← e]
++  have h0 := hm.hasDerivAt_eq_zero hA
++  rcases mul_eq_zero.1 (show t * (b + 2 * c * t ^ 2) = 0 by linear_combination 2⁻¹ * h0) with rfl | h1
++  · exact a0 (by linear_combination -e)
++  · exact hd (by linear_combination 4 * c * e + (b + 2 * c * t ^ 2) * h1)
++
++/-- **The real antiderivative**, with a logarithm that continues the inverse hyperbolic tangent past `±1`. It holds at every point where the
++trinomial is positive and the denominator is not 0. -/
++theorem real_quartic_trinomial_square_root {a b c d e k q ρ₁ ρ₂ t : ℝ} (hq : q ^ 2 = b ^ 2 - 4 * a * c) (h1 : ρ₁ ^ 2 = b + q) (h2 : ρ₂ ^ 2 = -1 * b + q)
++    (hk : k ^ 2 = -8 * a * c) (h : c * d + a * e = 0) (a0 : a ≠ 0) (c0 : c ≠ 0) (d0 : d ≠ 0)
++    (hu : 0 < a + b * t ^ 2 + c * t ^ 4) (J0 : d + e * t ^ 4 ≠ 0) :
++    1 + ρ₂ * t * (b + q + 2 * c * t ^ 2) * (k * √(a + b * t ^ 2 + c * t ^ 4))⁻¹ ≠ 0 ∧
++    1 + -1 * (ρ₂ * t * (b + q + 2 * c * t ^ 2) * (k * √(a + b * t ^ 2 + c * t ^ 4))⁻¹) ≠ 0 ∧
++    HasDerivAt (fun v => -1 * a * ρ₁ * (k * d)⁻¹ * Real.arctan (ρ₁ * v * (b + -1 * q + 2 * c * v ^ 2) * (k * √(a + b * v ^ 2 + c * v ^ 4))⁻¹) +
++        a * ρ₂ * (k * d)⁻¹ * (2⁻¹ * Real.log ((1 + ρ₂ * v * (b + q + 2 * c * v ^ 2) * (k * √(a + b * v ^ 2 + c * v ^ 4))⁻¹) *
++          (1 + -1 * (ρ₂ * v * (b + q + 2 * c * v ^ 2) * (k * √(a + b * v ^ 2 + c * v ^ 4))⁻¹))⁻¹)))
++      (√(a + b * t ^ 2 + c * t ^ 4) * (d + e * t ^ 4)⁻¹) t := by
++  have r0 : √(a + b * t ^ 2 + c * t ^ 4) ≠ 0 := (Real.sqrt_pos.2 hu).ne'
++  have hr : √(a + b * t ^ 2 + c * t ^ 4) ^ 2 = a + b * t ^ 2 + c * t ^ 4 := Real.sq_sqrt hu.le
++  have hA : HasDerivAt (fun v : ℝ => a + b * v ^ 2 + c * v ^ 4) (2 * b * t + 4 * c * t ^ 3) t := by
++    refine (((((hasDerivAt_id' t).fun_pow 2).const_mul b).const_add a).fun_add (((hasDerivAt_id' t).fun_pow 4).const_mul c)).congr_deriv ?_
++    push_cast; ring
++  have s1 : b + q + (b + -1 * q) = 2 * b := by ring
++  have s2 : b + -1 * q + (b + q) = 2 * b := by ring
++  have p1 : (b + q) * (b + -1 * q) = 4 * a * c := by linear_combination -hq
++  have p2 : (b + -1 * q) * (b + q) = 4 * a * c := by linear_combination -hq
++  have r1 : ρ₁ ^ 2 = 1 * (b + q) := by rw [h1, one_mul]
++  have r2 : ρ₂ ^ 2 = -1 * (b + -1 * q) := by rw [h2]; ring
++  obtain ⟨m0, sum⟩ := quartic_trinomial_square_root_sum s1 h a0 d0 r0 hr J0
++  obtain ⟨y0, E⟩ := one_add_quartic_trinomial_square_root_sq s2 p2 r2 (by norm_num) hk hr r0 a0 c0 two_ne_zero
++  have b0 : b + -1 * q ≠ 0 := fun h0 => mul_ne_zero (mul_ne_zero (by norm_num : (4 : ℝ) ≠ 0) a0) c0 (by rw [← p2, h0, zero_mul])
++  have hV : 1 + -1 * (ρ₂ * t * (b + q + 2 * c * t ^ 2) * (k * √(a + b * t ^ 2 + c * t ^ 4))⁻¹) ^ 2 ≠ 0 := by
++    rw [E]; exact mul_ne_zero (mul_ne_zero (mul_ne_zero b0 (inv_ne_zero a0)) m0) (inv_ne_zero y0)
++  have n := hV
++  rw [show 1 + -1 * (ρ₂ * t * (b + q + 2 * c * t ^ 2) * (k * √(a + b * t ^ 2 + c * t ^ 4))⁻¹) ^ 2 =
++    (1 + ρ₂ * t * (b + q + 2 * c * t ^ 2) * (k * √(a + b * t ^ 2 + c * t ^ 4))⁻¹) *
++      (1 + -1 * (ρ₂ * t * (b + q + 2 * c * t ^ 2) * (k * √(a + b * t ^ 2 + c * t ^ 4))⁻¹)) by ring] at n
++  have hS := hA.sqrt hu.ne'
++  have hr' : 2 * √(a + b * t ^ 2 + c * t ^ 4) * ((2 * b * t + 4 * c * t ^ 3) / (2 * √(a + b * t ^ 2 + c * t ^ 4))) = 2 * b * t + 4 * c * t ^ 3 :=
++    mul_div_cancel₀ _ (mul_ne_zero two_ne_zero r0)
++  have D1 := hasDerivAt_quartic_trinomial_square_root_term (U := {0}ᶜ) (by simp) (fun u _ => hasDerivAt_real_arctan_one_add_one_mul_sq u) s1 p1 r1 (by norm_num)
++    hk a0 c0 d0 hS r0 hr hr' m0 (ne_of_gt (by positivity : (0 : ℝ) < _))
++  have D2 := hasDerivAt_quartic_trinomial_square_root_term (U := {0}ᶜ) (by simp) (fun u hu => hasDerivAt_real_arctanh_logarithm u hu) s2 p2 r2 (by norm_num)
++    hk a0 c0 d0 hS r0 hr hr' m0 hV
++  refine ⟨left_ne_zero_of_mul n, right_ne_zero_of_mul n, ((D1.fun_add D2).congr_deriv sum).congr_of_eventuallyEq (.of_forall fun v => ?_)⟩
++  dsimp only
++  rw [neg_neg, one_mul]
++
++end OSR.Toolkit
+diff --git a/data/layout-v2.tsv b/data/layout-v2.tsv
+index 5a14a2fa..cfe81eeb 100644
+--- a/data/layout-v2.tsv
++++ b/data/layout-v2.tsv
+@@ -1475,7 +1475,8 @@ integration.rubi01_01_02_09Rule080TwoLinearPowersTimesQuadraticBinomialPowerRedu
+ integration.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction	1.1.2.9	OSR.Rubi.Chapter01.Section01_01_02_09.StatedRules012To113	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsPolynomialReductions	OSR.Rubi.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction	OSR.Rubi.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_real OSR.Rubi.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_complex OSR.Rubi.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_real OSR.Rubi.rubi01_01_02_09Rule082TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_complex
+ integration.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction	1.1.2.9	OSR.Rubi.Chapter01.Section01_01_02_09.StatedRules012To113	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsPolynomialReductions	OSR.Rubi.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction	OSR.Rubi.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_real OSR.Rubi.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_complex OSR.Rubi.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_real OSR.Rubi.rubi01_01_02_09Rule083TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_complex
+ integration.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction	1.1.2.9	OSR.Rubi.Chapter01.Section01_01_02_09.StatedRules012To113	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsPolynomialReductions	OSR.Rubi.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction	OSR.Rubi.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_real OSR.Rubi.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction_holds_complex OSR.Rubi.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_real OSR.Rubi.rubi01_01_02_09Rule113TwoLinearPowersTimesQuadraticBinomialPowerReduction_not_holds_complex
+-integration.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm	1.1.2.9	OSR.Rubi.Chapter01.Section01_01_02_09.StatedRule094	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsRule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm	OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm	OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_holds_real OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_holds_complex OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_not_holds_real OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_not_holds_complex
++integration.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm	1.1.2.9	OSR.Rubi.Chapter01.Section01_01_02_09.StatedRule094	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsRule094EllipticPiOverR	OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm	OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_holds_real OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_holds_complex OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_not_holds_real OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm_not_holds_complex
++integration.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected	1.1.2.9	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsRule094EllipticPiOverR	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsRule094EllipticPiOverR	OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected	OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected_holds_real OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected_holds_complex OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected_not_holds_real OSR.Rubi.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected_not_holds_complex
+ integration.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting	1.1.2.9	OSR.Rubi.Chapter01.Section01_01_02_09.StatedRules025To081	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsRule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingPart2	OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting	OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting_holds_real OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting_holds_complex OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting_not_holds_real OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting_not_holds_complex
+ integration.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate	1.1.2.9	OSR.Rubi.Chapter01.Section01_01_02_09.StatedRules025To081	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsRule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingPart2	OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate	OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate_holds_real OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate_holds_complex OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate_not_holds_real OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingNondegenerate_not_holds_complex
+ integration.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients	1.1.2.9	OSR.Rubi.Chapter01.Section01_01_02_09.StatedRule025	OSR.Rubi.Chapter01.Section01_01_02_09.ProofsRule025TwoLinearPowersTimesQuadraticBinomialPowerRewriting	OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients	OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients_holds_real OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients_holds_complex OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients_not_holds_real_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients_not_holds_complex_integer_exponents OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients_not_holds_real OSR.Rubi.rubi01_01_02_09Rule025TwoLinearPowersTimesQuadraticBinomialPowerRewritingAnyCoefficients_not_holds_complex
+@@ -4541,7 +4542,8 @@ integration.rubi01_02_04_02Rule002XPowerTimesPowerOfXPowerSumRewriting	1.2.4.2	O
+ integration.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution	1.2.4.2	OSR.Rubi.Chapter01.Section01_02_04_02.StatedRules001To021	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsQuotientBySquareRoot	OSR.Rubi.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution	OSR.Rubi.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution_holds_real OSR.Rubi.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution_holds_complex OSR.Rubi.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution_not_holds_real OSR.Rubi.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution_not_holds_complex
+ integration.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm	1.2.4.2	OSR.Rubi.Chapter01.Section01_02_04_02.StatedRules001To021	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsReductions	OSR.Rubi.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm	OSR.Rubi.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_holds_real OSR.Rubi.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_holds_complex OSR.Rubi.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_not_holds_real OSR.Rubi.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_not_holds_complex
+ integration.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm	1.2.4.2	OSR.Rubi.Chapter01.Section01_02_04_02.StatedRules001To021	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsReductions	OSR.Rubi.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm	OSR.Rubi.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_holds_real OSR.Rubi.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_holds_complex OSR.Rubi.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_not_holds_real OSR.Rubi.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm_not_holds_complex
+-integration.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction	1.2.4.2	OSR.Rubi.Chapter01.Section01_02_04_02.StatedRules001To021	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsRules001To021OfXPowerAndPowerOfXPowerSumByReduction	OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction	OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_holds_real OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_holds_complex OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_real OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_complex
++integration.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction	1.2.4.2	OSR.Rubi.Chapter01.Section01_02_04_02.StatedRules001To021	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsRule007ConsecutiveExponents	OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction	OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_holds_real OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_holds_complex OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_real OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction_not_holds_complex
++integration.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate	1.2.4.2	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsRule007ConsecutiveExponents	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsRule007ConsecutiveExponents	OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate	OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_holds_real OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_holds_complex OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_not_holds_real OSR.Rubi.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate_not_holds_complex
+ integration.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction	1.2.4.2	OSR.Rubi.Chapter01.Section01_02_04_02.StatedRules001To021	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsReductions	OSR.Rubi.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction	OSR.Rubi.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction_holds_real OSR.Rubi.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction_holds_complex OSR.Rubi.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction_not_holds_real OSR.Rubi.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction_not_holds_complex
+ integration.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction	1.2.4.2	OSR.Rubi.Chapter01.Section01_02_04_02.StatedRules001To021	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsRules001To021OfXPowerAndPowerOfXPowerSumByReduction	OSR.Rubi.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction	OSR.Rubi.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction_holds_real OSR.Rubi.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction_holds_complex OSR.Rubi.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction_not_holds_real OSR.Rubi.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction_not_holds_complex
+ integration.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction	1.2.4.2	OSR.Rubi.Chapter01.Section01_02_04_02.StatedRules001To021	OSR.Rubi.Chapter01.Section01_02_04_02.ProofsRules001To021OfXPowerAndPowerOfXPowerSumByReduction	OSR.Rubi.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction	OSR.Rubi.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction_holds_real OSR.Rubi.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction_holds_complex OSR.Rubi.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction_not_holds_real_integer_exponents OSR.Rubi.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction_not_holds_complex_integer_exponents OSR.Rubi.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction_not_holds_real OSR.Rubi.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction_not_holds_complex
+@@ -4739,7 +4741,9 @@ integration.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionR
+ integration.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected	1.3.3	OSR.Rubi.Chapter01.Section01_03_03.StatedPolynomialAbsoluteValues	OSR.Rubi.Chapter01.Section01_03_03.ProofsPolynomialCuts	OSR.Rubi.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected	OSR.Rubi.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected_holds_real_integer_exponents OSR.Rubi.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected_holds_complex_integer_exponents OSR.Rubi.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected_holds_real OSR.Rubi.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected_holds_complex OSR.Rubi.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected_not_holds_real_integer_exponents OSR.Rubi.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected_not_holds_complex_integer_exponents OSR.Rubi.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected_not_holds_real OSR.Rubi.rubi01_03_03Rule020PowerOfProductOfXPowerAndPolynomialTimesFunctionRewritingCorrected_not_holds_complex
+ integration.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated	1.3.4	OSR.Rubi.Chapter01.Section01_03_04Version4_16.StatedVersion4_16Rule041	OSR.Rubi.Chapter01.Section01_03_04Version4_16.ProofsVersion4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated	OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated	OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated_holds_real OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated_holds_complex OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated_not_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated_not_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated_not_holds_real OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluated_not_holds_complex
+ integration.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluatedFunctionVariables	1.3.4	OSR.Rubi.Chapter01.Section01_03_04Version4_16.StatedVersion4_16Rule041WithFunctionsInPlaceOfConstants	OSR.Rubi.Chapter01.Section01_03_04Version4_16.ProofsVersion4_16Rule041WithFunctionsInPlaceOfConstants	OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluatedFunctionVariables	OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluatedFunctionVariables_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluatedFunctionVariables_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluatedFunctionVariables_holds_real OSR.Rubi.rubi01_03_04Version4_16Rule041LinearPowerTimesTwoQuadraticPowersUnevaluatedFunctionVariables_holds_complex
+-integration.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm	1.3.4	OSR.Rubi.Chapter01.Section01_03_04.StatedRules012To016	OSR.Rubi.Chapter01.Section01_03_04.ProofsRules012To016OfQuarticBinomialAndPolynomialInClosedForm	OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm	OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_holds_real OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_holds_complex OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_real OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_complex
++integration.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm	1.3.4	OSR.Rubi.Chapter01.Section01_03_04.StatedRules012To016	OSR.Rubi.Chapter01.Section01_03_04.ProofsQuarticTrinomialSquareRoot	OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm	OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_holds_real OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_holds_complex OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_real OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm_not_holds_complex
++integration.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate	1.3.4	OSR.Rubi.Chapter01.Section01_03_04.ProofsQuarticTrinomialSquareRoot	OSR.Rubi.Chapter01.Section01_03_04.ProofsQuarticTrinomialSquareRoot	OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate	OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_holds_real OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_holds_complex OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_not_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_not_holds_real OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate_not_holds_complex
++integration.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected	1.3.4	OSR.Rubi.Chapter01.Section01_03_04.ProofsQuarticTrinomialSquareRoot	OSR.Rubi.Chapter01.Section01_03_04.ProofsQuarticTrinomialSquareRoot	OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected	OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected_holds_real OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected_holds_complex OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected_not_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected_not_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected_not_holds_real OSR.Rubi.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected_not_holds_complex
+ integration.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution	1.3.4	OSR.Rubi.Chapter01.Section01_03_04.StatedRules012To016	OSR.Rubi.Chapter01.Section01_03_04.ProofsQuotientByBinomial	OSR.Rubi.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution	OSR.Rubi.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution_holds_real OSR.Rubi.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution_holds_complex OSR.Rubi.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution_not_holds_real OSR.Rubi.rubi01_03_04Rule013BinomialOverXPowerSumSubstitution_not_holds_complex
+ integration.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution	1.3.4	OSR.Rubi.Chapter01.Section01_03_04.StatedRules012To016	OSR.Rubi.Chapter01.Section01_03_04.ProofsQuotientByBinomial	OSR.Rubi.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution	OSR.Rubi.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution_holds_real OSR.Rubi.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution_holds_complex OSR.Rubi.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution_not_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution_not_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution_not_holds_real OSR.Rubi.rubi01_03_04Rule014XPowerTimesBinomialOverXPowerSumSubstitution_not_holds_complex
+ integration.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm	1.3.4	OSR.Rubi.Chapter01.Section01_03_04.StatedRules012To016	OSR.Rubi.Chapter01.Section01_03_04.ProofsRules012To016OfQuarticBinomialAndPolynomialInClosedForm	OSR.Rubi.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm	OSR.Rubi.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm_holds_real OSR.Rubi.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm_holds_complex OSR.Rubi.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm_not_holds_real_integer_exponents OSR.Rubi.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm_not_holds_complex_integer_exponents OSR.Rubi.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm_not_holds_real OSR.Rubi.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm_not_holds_complex
+diff --git a/data/rule-notes.tsv b/data/rule-notes.tsv
+index a5a0f0c4..32f9a112 100644
+--- a/data/rule-notes.tsv
++++ b/data/rule-notes.tsv
+@@ -11718,7 +11718,8 @@ integration.rubi01_02_04_02Rule002XPowerTimesPowerOfXPowerSumRewriting	=1650	=13
+ integration.rubi01_02_04_02Rule003XPowerOverSqrtOfXPowerSumSubstitution	=1650	=13	=1992	range: the statement has EqQ[r, Add[Multiply[2, n], Multiply[-1, q]]], EqQ[m, Add[Multiply[q, Power[2, -1]], Multiply[-1, 1]]], NeQ[n, q], and NeQ[Add[Power[b, 2], Multiply[Multiply[Multiply[-1, 4], a], c]], 0] in place of RUBI's tests (EqQ[r, Add[Multiply[2, n], Multiply[-1, q]]]; PosQ[Add[n, Multiply[-1, q]]]; NeQ[Add[Power[b, 2], Multiply[-1, 4, a, c]], 0]; EqQ[m, Add[Multiply[q, Power[2, -1]], Multiply[-1, 1]]]) and of the nonzero parameters of its pattern. RUBI's other tests only choose between rules.	=5526	=5527
+ integration.rubi01_02_04_02Rule005XPowerOverThreeHalvesPowerOfXPowerSumClosedForm	=1650	=1993	=1663	=1992	range: the statement has EqQ[m, Multiply[3, Add[n, -1], Power[2, -1]]], EqQ[q, Add[n, -1]], EqQ[r, Add[n, 1]], and NeQ[Add[Power[b, 2], Multiply[-4, a, c]], 0] in place of RUBI's tests (EqQ[m, Multiply[3, Add[n, Multiply[-1, 1]], Power[2, -1]]]; EqQ[q, Add[n, Multiply[-1, 1]]]; EqQ[r, Add[n, 1]]; NeQ[Add[Power[b, 2], Multiply[-1, 4, a, c]], 0]) and of the nonzero parameters of its pattern. The formula needs only its equations and denominators that are not 0. RUBI's other tests only choose between rules.	=4545	=4495
+ integration.rubi01_02_04_02Rule006XPowerOverThreeHalvesPowerOfXPowerSumClosedForm	=1650	=1993	=1663	=1992	range: the statement has EqQ[m, Multiply[Add[Multiply[3, n], -1], Power[2, -1]]], EqQ[q, Add[n, -1]], EqQ[r, Add[n, 1]], and NeQ[Add[Power[b, 2], Multiply[-4, a, c]], 0] in place of RUBI's tests (EqQ[m, Multiply[Add[Multiply[3, n], Multiply[-1, 1]], Power[2, -1]]]; EqQ[q, Add[n, Multiply[-1, 1]]]; EqQ[r, Add[n, 1]]; NeQ[Add[Power[b, 2], Multiply[-1, 4, a, c]], 0]) and of the nonzero parameters of its pattern. The formula needs only its equations and denominators that are not 0. RUBI's other tests only choose between rules.	=4545	=4495
+-integration.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction	=1650	=13	conditions: RUBI's EqQ[r, Add[Multiply[2, n], Multiply[-1, q]]]; PosQ[Add[n, Multiply[-1, q]]]; Not[IntegerQ[p]]; NeQ[Add[Power[b, 2], Multiply[-1, 4, a, c]], 0]; IGtQ[n, 0]; RationalQ[m, p, q]; EqQ[Add[m, Multiply[p, Add[n, Multiply[-1, 1]]], Multiply[-1, 1]], 0] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=1994	=1652	=1654	=1992	=3816	counterexample (real and complex): a=b=c=1, n=2, q=1, r=3, p=1/2, m=-3/2, at x=1. All guards hold and all powers are regular near x=1. With Q=x+x^2+x^3, Q(1)=3 and Q'(1)=6, the derivative of x^(-7/2)*Q^(3/2)/3 is -sqrt(3)/2 and the remaining integral contributes -sqrt(3)/2. The integrand is sqrt(3).
++integration.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction	=1650	=13	conditions: RUBI's EqQ[r, Add[Multiply[2, n], Multiply[-1, q]]]; PosQ[Add[n, Multiply[-1, q]]]; Not[IntegerQ[p]]; NeQ[Add[Power[b, 2], Multiply[-1, 4, a, c]], 0]; IGtQ[n, 0]; RationalQ[m, p, q]; EqQ[Add[m, Multiply[p, Add[n, Multiply[-1, 1]]], Multiply[-1, 1]], 0] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=1994	=1652	=1654	=1992	=3816	counterexample (real and complex): a=-12, b=c=m=n=1, q=-1, r=3, p=1/2, at x=2. All guards hold. The integrand is x*sqrt(-12/x+x+x^3), which is 2*sqrt(4) at x=2 and has a value near it. The result has the exponents n-1, n and n+1 in place of q, n and 2n-q: its remaining integrand is sqrt(-12+x+x^2), and -12+x+x^2 is -6 at x=2.
++integration.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReductionConsecutiveExponentsNondegenerate	strengthened: the condition q = n - 1 is appended. With r = 2 n - q it makes the exponents of the integrand n - 1, n and n + 1, which are the ones in the result. Instance: a = b = c = 1, n = 2, q = 1, r = 3, m = p = 1/2, x = 1. The printed rule is integration.rubi01_02_04_02Rule007XPowerTimesPowerOfXPowerSumReduction, which stays refuted.
+ integration.rubi01_02_04_02Rule008XPowerTimesPowerOfXPowerSumReduction	=1650	=13	=1994	=1992	range: the statement has EqQ[r, Add[Multiply[2, n], Multiply[-1, q]]], EqQ[Add[m, Multiply[p, q], 1], Add[n, Multiply[-1, q]]], NeQ[c, 0], NeQ[Add[n, Multiply[-1, q]], 0], and NeQ[Add[Multiply[2, p], 1], 0] in place of RUBI's tests (EqQ[r, Add[Multiply[2, n], Multiply[-1, q]]]; PosQ[Add[n, Multiply[-1, q]]]; Not[IntegerQ[p]]; NeQ[Add[Power[b, 2], Multiply[-1, 4, a, c]], 0]; IGtQ[n, 0]; GtQ[p, 0]; RationalQ[m, q]; EqQ[Add[m, Multiply[p, q], 1], Add[n, Multiply[-1, q]]]) and of the nonzero parameters of its pattern. The formula needs only its equations and denominators that are not 0. RUBI's other tests only choose between rules.	=4545	=4495
+ integration.rubi01_02_04_02Rule009XPowerTimesPowerOfXPowerSumReduction	=1650	=13	conditions: RUBI's EqQ[r, Add[Multiply[2, n], Multiply[-1, q]]]; PosQ[Add[n, Multiply[-1, q]]]; Not[IntegerQ[p]]; NeQ[Add[Power[b, 2], Multiply[-1, 4, a, c]], 0]; IGtQ[n, 0]; GtQ[p, 0]; RationalQ[m, q]; GtQ[Add[m, Multiply[p, q], 1], Add[n, Multiply[-1, q]]]; NeQ[Add[m, Multiply[p, Add[Multiply[2, n], Multiply[-1, q]]], 1], 0]; NeQ[Add[m, Multiply[p, q], Multiply[Add[n, Multiply[-1, q]], Add[Multiply[2, p], Multiply[-1, 1]]], 1], 0] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=1994	=1652	=1682	=1654	=1992	=3816
+ integration.rubi01_02_04_02Rule010XPowerTimesPowerOfXPowerSumReduction	=1650	=13	conditions: RUBI's EqQ[r, Add[Multiply[2, n], Multiply[-1, q]]]; PosQ[Add[n, Multiply[-1, q]]]; Not[IntegerQ[p]]; NeQ[Add[Power[b, 2], Multiply[-1, 4, a, c]], 0]; IGtQ[n, 0]; GtQ[p, 0]; RationalQ[m, q]; LeQ[Add[m, Multiply[p, q], 1], Add[Multiply[-1, Add[n, Multiply[-1, q]]], 1]]; NeQ[Add[m, Multiply[p, q], 1], 0] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=1994	=1652	=1654	=1992	=3816
+@@ -11778,6 +11779,8 @@ integration.rubi01_03_03Rule021PowerOfXPowerSumRewritingFunctionFactor	function
+ integration.rubi01_03_03Rule022PowerOfXPowerSumRewriting	=1650	=13	conditions: RUBI's Not[IntegerQ[p]]; PosQ[Add[s, Multiply[-1, r]]]; PosQ[Add[t, Multiply[-1, r]]]; Not[And[EqQ[p, 1], EqQ[Fx, 1]]] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=2012	=1652	=1654	matching: the optional wildcards a., r., b., s., c., t. and Fx. of the v0.1 pattern are ordinary metavariables; the v1 rule does not match the instances with RUBI's default values.	nonzero: RUBI's pattern cannot match with a = 0 or r = 0 or b = 0 or s = 0 or c = 0 or t = 0 or Fx = 0, because Mathematica evaluates 0 u to 0, u^0 to 1, and 0 + u to u; so the statement has the conditions a ≠ 0, r ≠ 0, b ≠ 0, s ≠ 0, c ≠ 0, t ≠ 0, Fx ≠ 0, which RUBI's rule leaves to its pattern.	Complex counterexample: take x=i, (r,s,t)=(1,2,3), (a,b,c)=(1,i,1), p=1/2, and Fx=1. The source base is -i, off the cut, but the extracted base a+b*x^(s-r)+c*x^(t-r) is -1. Its printed fractional power has no value here. The source being off its cut does not imply the same for the extracted base.	Certified complex counterexample at x=-1, p=1/2, r=1, s=2, t=3, a=-3, b=c=1, Fx=1: the source base is positive, but the printed extracted power of x is undefined on the cut.	The four nonconstant charts and two constant charts together cover every complex source point. Under the original parameter conditions, Q is constant exactly when s = t and b+c = 0; the constant value is a. This follows by applying the Euler derivative x*d/dx to the extracted sum and isolating each distinct exponent.
+ integration.rubi01_03_03Rule023PowerOfXPowerSumRewriting	=1650	=13	conditions: RUBI's Not[IntegerQ[p]]; PosQ[Add[s, Multiply[-1, r]]]; PosQ[Add[t, Multiply[-1, r]]]; PosQ[Add[q, Multiply[-1, r]]]; Not[And[EqQ[p, 1], EqQ[Fx, 1]]] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=2012	=1652	=1654	matching: the optional wildcards a., r., b., s., c., t., d., q. and Fx. of the v0.1 pattern are ordinary metavariables; the v1 rule does not match the instances with RUBI's default values.	nonzero: RUBI's pattern cannot match with a = 0 or r = 0 or b = 0 or s = 0 or c = 0 or t = 0 or d = 0 or q = 0 or Fx = 0, because Mathematica evaluates 0 u to 0, u^0 to 1, and 0 + u to u; so the statement has the conditions a ≠ 0, r ≠ 0, b ≠ 0, s ≠ 0, c ≠ 0, t ≠ 0, d ≠ 0, q ≠ 0, Fx ≠ 0, which RUBI's rule leaves to its pattern.	Complex counterexample: take x=i, (r,s,t,q)=(1,2,3,4), (a,b,c,d)=(1,i,2,i), p=1/2, and Fx=1. The source base is -i, off the cut, but the extracted base a+b*x^(s-r)+c*x^(t-r)+d*x^(q-r) is -1. Its printed fractional power has no value here.	Certified complex counterexample at x=-1, p=1/2, r=1, s=2, t=3, a=-3, b=c=1, Fx=1, q=4 and d=1: the source base is positive, but the printed extracted power of x is undefined on the cut.	The four nonconstant charts and two constant charts together cover every complex source point. Under the original parameter conditions, Q is constant exactly when s = t = q and b+c+d = 0; the constant value is a. This follows by applying the Euler derivative x*d/dx to the extracted sum and isolating each distinct exponent.
+ integration.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm	=1650	conditions: RUBI's EqQ[Add[Multiply[c, d], Multiply[a, e]], 0]; NegQ[Multiply[a, c]] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=1652	=1670	=1671	=642	=3439
++integration.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormAwayFromBranchCutsNondegenerate	strengthened: over the complex numbers the nonpositive real rays of 1 plus the square of the argument of the arctangent and of 1 minus the square of the argument of the inverse hyperbolic tangent are left out: there the printed result has no value. The conditions defined(sqrt(b + sqrt(b^2 - 4 a c))) and defined(sqrt(-b + sqrt(b^2 - 4 a c))) are appended, because the result contains these roots. The result is the printed one. Instance: a = -1, b = d = 1, c = e = 2, x = 1 + i. The printed rule is integration.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm, which stays refuted.
++integration.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedFormRealLogarithmCorrected	corrected: the inverse hyperbolic tangent of z is replaced by ln|(1 + z)/(1 - z)|/2, which has a real value at all z but 1 and -1. The printed one has no real value where |z| is 1 or more. The conditions are those of the printed rule. Instance: a = -1, b = d = 1, c = e = 2, x = 1. The printed rule is integration.rubi01_03_04Rule012SqrtQuarticTrinomialOverQuarticBinomialClosedForm, which stays refuted.
+ integration.rubi01_03_04Rule015QuarticTrinomialOverPolynomialClosedForm	=1650	conditions: RUBI's EqQ[Add[Multiply[9, Power[c, 3], Power[d, 2]], Multiply[-1, c, Add[Power[b, 2], Multiply[6, a, c]], d, f], Multiply[Power[a, 2], c, Power[f, 2]], Multiply[2, a, b, Add[Multiply[3, c, d], Multiply[a, f]], g], Multiply[-1, 12, Power[a, 3], Power[g, 2]]], 0]; EqQ[Add[Multiply[3, Power[c, 4], Power[d, 2], e], Multiply[-1, 3, Power[a, 2], Power[c, 2], d, f, g], Multiply[Power[a, 3], c, Power[f, 2], g], Multiply[2, Power[a, 3], Power[g, 2], Add[Multiply[b, f], Multiply[-1, 6, a, g]]], Multiply[-1, Power[c, 3], d, Add[Multiply[2, b, d, f], Multiply[a, e, f], Multiply[-1, 12, a, d, g]]]], 0]; NeQ[Add[Multiply[3, c, d], Multiply[-1, a, f]], 0]; NeQ[Add[Multiply[b, c, d], Multiply[-1, 2, Power[a, 2], g]], 0]; NeQ[Add[Multiply[b, c, d], Multiply[-1, a, b, f], Multiply[4, Power[a, 2], g]], 0]; PosQ[Multiply[Add[Multiply[-1, a, c, Power[f, 2]], Multiply[12, Power[a, 2], Power[g, 2]], Multiply[f, Add[Multiply[3, Power[c, 2], d], Multiply[-1, 2, a, b, g]]]], Power[Multiply[c, g, Add[Multiply[3, c, d], Multiply[-1, a, f]]], -1]]] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=1652	=1670	=1671	matching: the optional wildcards b., c., e., f. and g. of the v0.1 pattern are ordinary metavariables; the v1 rule does not match the instances with RUBI's default values.	nonzero: RUBI's pattern cannot match with a = 0 or b = 0 or c = 0 or d = 0 or e = 0 or f = 0 or g = 0, because Mathematica evaluates 0 u to 0, u^0 to 1, and 0 + u to u; so the statement has the conditions a ≠ 0, b ≠ 0, c ≠ 0, d ≠ 0, e ≠ 0, f ≠ 0, g ≠ 0, which RUBI's rule leaves to its pattern.
+ integration.rubi01_03_04Rule016QuarticBinomialOverPolynomialClosedForm	=1650	conditions: RUBI's EqQ[Add[Multiply[9, Power[c, 3], Power[d, 2]], Multiply[-1, 6, a, Power[c, 2], d, f], Multiply[Power[a, 2], c, Power[f, 2]], Multiply[-1, 12, Power[a, 3], Power[g, 2]]], 0]; EqQ[Add[Multiply[3, Power[c, 4], Power[d, 2], e], Multiply[-1, 3, Power[a, 2], Power[c, 2], d, f, g], Multiply[Power[a, 3], c, Power[f, 2], g], Multiply[-1, 12, Power[a, 4], Power[g, 3]], Multiply[-1, a, Power[c, 3], d, Add[Multiply[e, f], Multiply[-1, 12, d, g]]]], 0]; NeQ[Add[Multiply[3, c, d], Multiply[-1, a, f]], 0]; PosQ[Multiply[Add[Multiply[-1, a, c, Power[f, 2]], Multiply[12, Power[a, 2], Power[g, 2]], Multiply[3, Power[c, 2], d, f]], Power[Multiply[c, g, Add[Multiply[3, c, d], Multiply[-1, a, f]]], -1]]] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=1652	=1670	=1671	matching: the optional wildcards c., e., f. and g. of the v0.1 pattern are ordinary metavariables; the v1 rule does not match the instances with RUBI's default values.	nonzero: RUBI's pattern cannot match with a = 0 or c = 0 or d = 0 or e = 0 or f = 0 or g = 0, because Mathematica evaluates 0 u to 0, u^0 to 1, and 0 + u to u; so the statement has the conditions a ≠ 0, c ≠ 0, d ≠ 0, e ≠ 0, f ≠ 0, g ≠ 0, which RUBI's rule leaves to its pattern.
+ integration.rubi01_04_01Rule001FunctionTimesLinearPowerTimesQuadraticBinomialPowerRewriting	=1650	=13	=1773	=1651	=1666	=2013	nonzero: RUBI's pattern cannot match with u = 0 or c = 0 or d = 0 or n = 0 or a = 0 or b = 0 or p = 0, because Mathematica evaluates 0 u to 0, u^0 to 1, and 0 + u to u; so the statement has the conditions u ≠ 0, c ≠ 0, d ≠ 0, n ≠ 0, a ≠ 0, b ≠ 0, p ≠ 0, which RUBI's rule leaves to its pattern.
+@@ -15880,6 +15883,7 @@ integration.rubi01_01_02_05Rule017OneOverProductOfQuadraticBinomialAndTwoSqrtsOf
+ integration.rubi01_01_02_05Rule019ThreeQuadraticBinomialPowersClosedForm	=2397	=4789	=4806	=3730	conditions: RUBI's PosQ[Multiply[d, Power[c, -1]]] become OSR v1 conditions (relation1#neq, relation1#eq, relation1#gt, set1#in with setname1#Z), read semantically on defined values.	=1671	=1763	=4874	=4792
+ integration.rubi01_01_02_05Rule019ThreeQuadraticBinomialPowersClosedFormNondegenerate	=4806	strengthened: adds the condition that e > 0.  For e < 0 the radicand of a square root in the result is negative where the integrand has a value.
+ integration.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm	=2397	=4789	=4790	=3344	=1670	=1671	=141	=4054	range: Defined[Rt[Multiply[-4, a, c], 2]], NeQ[Rt[Add[Multiply[2, c, f], Multiply[-1, g, Rt[Multiply[-4, a, c], 2]]], 2], 0], NeQ[Rt[Add[Multiply[2, c, d], Multiply[-1, e, Rt[Multiply[-4, a, c], 2]]], 2], 0], NeQ[Add[Multiply[Rt[Multiply[-4, a, c], 2], f], Multiply[-1, 2, a, g]], 0], and NeQ[Add[Multiply[e, f], Multiply[-1, d, g]], 0] is not one of RUBI's tests. The result contains these roots and divides by the other terms.	added: defined(√(-4 a c)), RUBI's rule has no value without it	added: √(2 c f - g √(-4 a c)) ≠ 0, RUBI's rule has no value without it	added: √(2 c d - e √(-4 a c)) ≠ 0, RUBI's rule has no value without it	added: √(-4 a c) f - 2 a g ≠ 0, RUBI's rule has no value without it	=4791	=4792
++integration.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedFormConstantFactorCorrected	corrected: over the real numbers, with q = sqrt(-4 a c), the quotient of roots before the elliptic integral is replaced by the constant -4 c (e f - d g)/(g sqrt(c (2 c d - e q) (2 c f + g q))), and the parameter of the elliptic integral is written with 2 c d + e q and 2 c f + g q. The conditions c (e f - d g) < 0, c (2 c f + g q) > 0 and 2 c d + e q < 0 are appended: with them the elliptic integral has a value wherever the integrand has one. The printed result takes the square root of 2 c x - q, which is negative for all these x. Instance: a = -1, c = d = g = 1, e = -2, f = 2, x = -3/2. The printed rule is integration.rubi01_01_02_09Rule094SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticBinomialClosedForm, which stays refuted.
+ integration.rubi01_02_01_03Rule099SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticClosedForm	=2397	=4789	=4790	=3343	=1670	=1671	=140	=4054	range: Defined[Rt[Add[Power[b, 2], Multiply[-1, 4, a, c]], 2]], NeQ[Add[b, Rt[Add[Power[b, 2], Multiply[-1, 4, a, c]], 2]], 0], NeQ[Rt[Add[Multiply[2, c, f], Multiply[-1, g, Add[b, Rt[Add[Power[b, 2], Multiply[-1, 4, a, c]], 2]]]], 2], 0], NeQ[Rt[Add[Multiply[2, c, d], Multiply[-1, e, Add[b, Rt[Add[Power[b, 2], Multiply[-1, 4, a, c]], 2]]]], 2], 0], NeQ[Add[Multiply[Add[b, Rt[Add[Power[b, 2], Multiply[-1, 4, a, c]], 2]], f], Multiply[-1, 2, a, g]], 0], and NeQ[Add[Multiply[e, f], Multiply[-1, d, g]], 0] is not one of RUBI's tests. The result contains these roots and divides by the other terms.	added: defined(√(b^2 - 4 a c)), RUBI's rule has no value without it	added: b + √(b^2 - 4 a c) ≠ 0, RUBI's rule has no value without it	added: √(2 c f - g (b + √(b^2 - 4 a c))) ≠ 0, RUBI's rule has no value without it	added: √(2 c d - e (b + √(b^2 - 4 a c))) ≠ 0, RUBI's rule has no value without it	added: (b + √(b^2 - 4 a c)) f - 2 a g ≠ 0, RUBI's rule has no value without it	=4791	=4792
+ integration.rubi01_02_01_03Rule099SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticClosedFormConstantFactorCorrected	corrected: over the real numbers, with q = sqrt(b^2 - 4 a c), the quotient of roots before the elliptic integral is replaced by the constant -4 c (e f - d g)/(g sqrt(c (2 c d - e (b + q)) (2 c f - g (b - q)))), and the parameter of the elliptic integral is written with 2 c d - e (b - q) and 2 c f - g (b - q). The conditions c (e f - d g) < 0, c (2 c f - g (b - q)) > 0 and 2 c d - e (b - q) < 0 are appended: with them the elliptic integral has a value wherever the integrand has one. The printed result takes the square root of b - q + 2 c x, which is negative for all these x. Instance: a = 0, b = 2, c = 1, d = e = g = -1, f = 1, x = -3. The printed rule is integration.rubi01_02_01_03Rule099SqrtLinearOverProductOfSqrtLinearAndSqrtQuadraticClosedForm, which stays refuted.
+ integration.rubi01_02_02_03Rule085OneOverProductOfQuadraticBinomialAndSqrtQuarticBinomialClosedForm	=2397	=4789	branch cut left out: the result contains EllipticPi[n, phi, m], and over ℂ it has no value where 1 - n sin(phi)^2 or 1 - m sin(phi)^2 is a negative real number or 0. The first of these terms is (d + e x^2)/d. The integrand can have a value there. EllipticPi over ℂ is the integral along a path. Mathematica's EllipticPi has more jumps, and RUBI's formula does not hold for it there, so this rule is about our function, not Mathematica's (OSR/Heads/EllipticPi.lean).	=1670	=1671	=32	range: the statement has NeQ[Rt[Multiply[-1, c, Power[a, -1]], 2], 0], GtQ[a, 0], and NeQ[d, 0] in place of RUBI's tests (NegQ[Multiply[c, Power[a, -1]]]; GtQ[a, 0]) and of the nonzero parameters of its pattern. RUBI's tests only choose between rules. Over ℝ the condition says the same as c/a < 0. Over ℂ it says that the root in the result has a value and is not 0.	=4531	=4876
